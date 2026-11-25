@@ -8,7 +8,7 @@ import javafx.scene.control.Slider;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.AnchorPane;
 
-public class SimulationCanvasController {
+public class SimulationController {
     @FXML private AnchorPane canvasContainer;
     @FXML private Slider timeScale;
     @FXML private TextField timeScaleField;

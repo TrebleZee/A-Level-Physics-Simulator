@@ -3,7 +3,7 @@ package fyzzbox.physicsapp.app;
 import fyzzbox.physicsapp.controller.MenuController;
 import fyzzbox.physicsapp.controller.ScenarioListController;
 import fyzzbox.physicsapp.controller.SettingsWindowController;
-import fyzzbox.physicsapp.controller.SimulationCanvasController;
+import fyzzbox.physicsapp.controller.SimulationController;
 import fyzzbox.physicsapp.controller.StartController;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -93,8 +93,8 @@ public class SceneManager {
             scenarioListController.setSceneManager(this);
             return;
         }
-        if (controller instanceof SimulationCanvasController simulationCanvasController) {
-            simulationCanvasController.setSceneManager(this);
+        if (controller instanceof SimulationController simulationController) {
+            simulationController.setSceneManager(this);
         }
     }
 }

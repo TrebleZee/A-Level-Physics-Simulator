@@ -6,7 +6,7 @@ Generated:  2026-11-26
 Source:     Reconstructed from the Asana FyzzBox Dev section (the canonical task list: no earlier backlog file
             was found in the repo or the CompSci folder), reconciled against CompSci-NEA-RO-current.docx
             and the 23 Sep decisions.
-Status:     Completion taken from Asana (the source of truth for status). TASK-01–12, TASK-149–157 are complete.
+Status:     Completion taken from Asana (the source of truth for status). TASK-01–12, TASK-149–158 are complete.
             Where scaffold code already exists (M-0 navigation, Vector2D, TimeController pause/scale), the
             task stays [ ] until it is verified by its test.
 asana_gid:  One gid per task; TASK-151–160 were added to Asana on 26 Nov 2026. Asana holds a duplicate of
@@ -37,7 +37,7 @@ M-0: App Scaffolding                      due 30 Sep · branch m0/app-scaffoldin
   TASK-155 [x]  feat  Simulation navigation: open Settings and return to Main Menu (Q8)             asana_gid: 1220929687819362
   TASK-156 [x]  test  Simulation settings access and return-to-menu navigation (Q8)                  asana_gid: 1220929900527272
   TASK-157 [x]  feat  App preferences: persistent Dark/Light theme and Show Tooltips values (Q8)     asana_gid: 1220929687696856
-  TASK-158 [ ]  test  App preference defaults and persistence (Q8)                                  asana_gid: 1220929687819458
+  TASK-158 [x]  test  App preference defaults and persistence (Q8)                                  asana_gid: 1220929687819458
   TASK-159 [ ]  feat  Settings UI: apply/save/cancel app preferences (theme and tooltips only) (Q8) asana_gid: 1220929543821112
   TASK-160 [ ]  test  Settings apply/save/cancel and theme across app views (Q8)                     asana_gid: 1220929900656581
   Scope: navigation wiring only; saved-scenario loading/storage is not added here. Settings exclude autosave,

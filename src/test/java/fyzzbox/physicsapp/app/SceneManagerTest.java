@@ -2,6 +2,8 @@ package fyzzbox.physicsapp.app;
 
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.ListView;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuBar;
@@ -13,11 +15,19 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SceneManagerTest {
+    @TempDir
+    Path temporaryDirectory;
+
     private Stage stage;
     private SceneManager sceneManager;
 
@@ -35,7 +45,8 @@ class SceneManagerTest {
     void createStage() throws Exception {
         FxTestSupport.onFxThread(() -> {
             stage = new Stage();
-            sceneManager = new SceneManager(stage);
+            sceneManager = new SceneManager(
+                    stage, new AppPreferences(temporaryDirectory.resolve("preferences.properties")));
             return null;
         });
     }
@@ -163,6 +174,69 @@ class SceneManagerTest {
     }
 
     @Test
+    void settingsApply_updatesThemeAndCancelRestoresOpeningPreferences() throws Exception {
+        FxTestSupport.onFxThread(() -> {
+            sceneManager.showMainMenuView();
+            button(stage, "#settingsButton").fire();
+            Stage settingsStage = settingsWindow();
+            assertNotNull(settingsStage);
+
+            themeSelector(settingsStage).setValue("Light");
+            showTooltips(settingsStage).setSelected(false);
+            button(settingsStage, "Apply").fire();
+
+            assertEquals("Light", sceneManager.getAppPreferences().getTheme());
+            assertFalse(sceneManager.getAppPreferences().isShowTooltips());
+            assertStylesheet(stage, "lighttheme.css");
+            assertStylesheet(settingsStage, "lighttheme.css");
+            assertTrue(settingsStage.isShowing());
+
+            button(settingsStage, "Cancel").fire();
+
+            assertEquals(AppPreferences.DEFAULT_THEME, sceneManager.getAppPreferences().getTheme());
+            assertTrue(sceneManager.getAppPreferences().isShowTooltips());
+            assertStylesheet(stage, "darktheme.css");
+            AppPreferences persistedPreferences = new AppPreferences(
+                    temporaryDirectory.resolve("preferences.properties"));
+            assertEquals(AppPreferences.DEFAULT_THEME, persistedPreferences.getTheme());
+            assertTrue(persistedPreferences.isShowTooltips());
+            return null;
+        });
+    }
+
+    @Test
+    void settingsSave_persistsPreferencesAndUsesThemeAcrossViews() throws Exception {
+        FxTestSupport.onFxThread(() -> {
+            sceneManager.showMainMenuView();
+            button(stage, "#settingsButton").fire();
+            Stage settingsStage = settingsWindow();
+            assertNotNull(settingsStage);
+
+            themeSelector(settingsStage).setValue("Light");
+            showTooltips(settingsStage).setSelected(false);
+            button(settingsStage, "Save").fire();
+
+            assertFalse(settingsStage.isShowing());
+            assertEquals("Light", sceneManager.getAppPreferences().getTheme());
+            assertFalse(sceneManager.getAppPreferences().isShowTooltips());
+            AppPreferences reloadedPreferences = new AppPreferences(
+                    temporaryDirectory.resolve("preferences.properties"));
+            assertEquals("Light", reloadedPreferences.getTheme());
+            assertFalse(reloadedPreferences.isShowTooltips());
+
+            sceneManager.showStartView();
+            assertStylesheet(stage, "lighttheme.css");
+            sceneManager.showMainMenuView();
+            assertStylesheet(stage, "lighttheme.css");
+            sceneManager.showSavedScenariosView();
+            assertStylesheet(stage, "lighttheme.css");
+            sceneManager.showSimulationView();
+            assertStylesheet(stage, "lighttheme.css");
+            return null;
+        });
+    }
+
+    @Test
     void simulationExit_returnsToMainMenu() throws Exception {
         FxTestSupport.onFxThread(() -> {
             sceneManager.showSimulationView();
@@ -219,8 +293,28 @@ class SceneManagerTest {
         return Window.getWindows().stream()
                 .filter(Stage.class::isInstance)
                 .map(Stage.class::cast)
+                .filter(Stage::isShowing)
                 .filter(window -> "Physics Sim - Settings".equals(window.getTitle()))
                 .findFirst()
                 .orElse(null);
+    }
+
+    private ComboBox<String> themeSelector(Stage settingsStage) {
+        @SuppressWarnings("unchecked")
+        ComboBox<String> selector = (ComboBox<String>) settingsStage.getScene().lookup("#themeSelector");
+        assertNotNull(selector);
+        return selector;
+    }
+
+    private CheckBox showTooltips(Stage settingsStage) {
+        CheckBox checkBox = (CheckBox) settingsStage.getScene().lookup("#showTooltips");
+        assertNotNull(checkBox);
+        return checkBox;
+    }
+
+    private void assertStylesheet(Stage currentStage, String stylesheetName) {
+        assertTrue(currentStage.getScene().getRoot().getStylesheets().stream()
+                .anyMatch(stylesheet -> stylesheet.endsWith(stylesheetName)),
+                "Expected active stylesheet " + stylesheetName);
     }
 }

@@ -2,34 +2,46 @@
 
 ```
 === PROJECT BACKLOG (v1) ===
-Generated:  2026-09-23
+Generated:  2026-11-26
 Source:     Reconstructed from the Asana FyzzBox Dev section (the canonical task list: no earlier backlog file
             was found in the repo or the CompSci folder), reconciled against CompSci-NEA-RO-current.docx
             and the 23 Sep decisions.
-Status:     Completion taken from Asana (the source of truth for status). No Dev subtasks are complete.
+Status:     Completion taken from Asana (the source of truth for status). TASK-01–12, TASK-149–155 are complete.
             Where scaffold code already exists (M-0 navigation, Vector2D, TimeController pause/scale), the
             task stays [ ] until it is verified by its test.
-asana_gid:  One gid per task. Asana holds a duplicate of every M-0 to M-3 subtask; see "Asana cleanup" below.
+asana_gid:  One gid per task; TASK-151–160 were added to Asana on 26 Nov 2026. Asana holds a duplicate of
+            every M-0 to M-3 subtask; see "Asana cleanup" below.
 Key:        ~~struck~~ = superseded; (NEW) = added in v1 from a 23 Sep decision; (CHANGED) = renamed or re-scoped.
 
 M-0: App Scaffolding                      due 30 Sep · branch m0/app-scaffolding
-  TASK-01  [ ]  feat  SceneManager.showStartView() [SC 0.1]           asana_gid: 1216804297102016
-  TASK-02  [ ]  test  SceneManager.showStartView() [SC 0.1]           asana_gid: 1216804411683830
-  TASK-03  [ ]  feat  StartController + start_view.fxml [SC 0.2]      asana_gid: 1216804454680964
-  TASK-04  [ ]  test  StartController [SC 0.2]                        asana_gid: 1216804297258815
-  TASK-05  [ ]  feat  SceneManager.showSimulationView() [SC 0.3]      asana_gid: 1216804454490203
-  TASK-06  [ ]  test  SceneManager.showSimulationView() [SC 0.3]      asana_gid: 1216804395037131
-  TASK-07  [ ]  feat  SimulationController.onBackClicked() [SC 0.4]   asana_gid: 1216804454842557
-  TASK-08  [ ]  test  SimulationController.onBackClicked() [SC 0.4]   asana_gid: 1216804411825919
-  TASK-09  [ ]  test  SceneManager (stress, 10x nav) [SC 0.5]         asana_gid: 1216804297592428
-  TASK-10  [ ]  feat  SceneManager (window sizing 1200x800) [SC 0.6]  asana_gid: 1216804395211399
-  TASK-11  [ ]  test  SceneManager (window sizing) [SC 0.6]           asana_gid: 1216804454774637
-  TASK-12  [ ]  test  sim_view + start_view FXML (visual) [SC 0.7]    asana_gid: 1216804297258852
-  TASK-149 [ ]  refactor  Retire PhysicsWorld + Scenario + SolarSystemScenario (NEW – decision D9;
+  TASK-01  [x]  feat  SceneManager.showStartView() [SC 0.1]           asana_gid: 1216804297102016
+  TASK-02  [x]  test  SceneManager.showStartView() [SC 0.1]           asana_gid: 1216804411683830
+  TASK-03  [x]  feat  StartController + start_view.fxml [SC 0.2]      asana_gid: 1216804454680964
+  TASK-04  [x]  test  StartController [SC 0.2]                        asana_gid: 1216804297258815
+  TASK-05  [x]  feat  SceneManager.showSimulationView() [SC 0.3]      asana_gid: 1216804454490203
+  TASK-06  [x]  test  SceneManager.showSimulationView() [SC 0.3]      asana_gid: 1216804395037131
+  TASK-07  [x]  feat  SimulationController.onBackClicked() [SC 0.4]   asana_gid: 1216804454842557
+  TASK-08  [x]  test  SimulationController.onBackClicked() [SC 0.4]   asana_gid: 1216804411825919
+  TASK-09  [x]  test  SceneManager (stress, 10x nav) [SC 0.5]         asana_gid: 1216804297592428
+  TASK-10  [x]  feat  SceneManager (window sizing 1200x800) [SC 0.6]  asana_gid: 1216804395211399
+  TASK-11  [x]  test  SceneManager (window sizing) [SC 0.6]           asana_gid: 1216804454774637
+  TASK-12  [x]  test  sim_view + start_view FXML (visual) [SC 0.7]    asana_gid: 1216804297258852
+  TASK-149 [x]  refactor  Retire PhysicsWorld + Scenario + SolarSystemScenario (NEW – decision D9;
                           the other three World subclasses are already deleted, uncommitted)   asana_gid: 1218803816438304
-  TASK-150 [ ]  chore  javafx-maven-plugin mainClass -> fyzzbox MainApp (NEW – SC 0.1 needs the
+  TASK-150 [x]  chore  javafx-maven-plugin mainClass -> fyzzbox MainApp (NEW – SC 0.1 needs the
                           fyzzbox app to be the one that launches)                              asana_gid: 1218803804481832
-  GAP: Main Menu, Saved Scenario and Settings navigation (Diagram 5) have no tasks. See design Q8.
+  TASK-151 [x]  feat  Main Menu view/controller routes: Start, new simulation, saved scenarios, settings (Q8)  asana_gid: 1220929847235620
+  TASK-152 [x]  test  Start/Main Menu forward and back navigation (Q8)                              asana_gid: 1220929847082876
+  TASK-153 [x]  feat  Saved Scenarios view/controller: return to menu and open simulation (Q8)     asana_gid: 1220929687667533
+  TASK-154 [x]  test  Saved Scenarios back/select navigation (Q8)                                  asana_gid: 1220929733538423
+  TASK-155 [x]  feat  Simulation navigation: open Settings and return to Main Menu (Q8)             asana_gid: 1220929687819362
+  TASK-156 [ ]  test  Simulation settings access and return-to-menu navigation (Q8)                  asana_gid: 1220929900527272
+  TASK-157 [ ]  feat  App preferences: persistent Dark/Light theme and Show Tooltips values (Q8)     asana_gid: 1220929687696856
+  TASK-158 [ ]  test  App preference defaults and persistence (Q8)                                  asana_gid: 1220929687819458
+  TASK-159 [ ]  feat  Settings UI: apply/save/cancel app preferences (theme and tooltips only) (Q8) asana_gid: 1220929543821112
+  TASK-160 [ ]  test  Settings apply/save/cancel and theme across app views (Q8)                     asana_gid: 1220929900656581
+  Scope: navigation wiring only; saved-scenario loading/storage is not added here. Settings exclude autosave,
+         simulation/environment values, and overlay/trail controls. See design-state D12.
 
 M-1: Vector2D                             due 3 Oct · branch m1/vector2d
   TASK-13  [ ]  feat  Vector2D() – finite-value validation (2.5)      asana_gid: 1216804297057308
@@ -188,9 +200,10 @@ M-9: Controllers + Info Panel             due 30 Oct · branch m9/controllers
 Fix placeholders: add reactively when a test task fails (nea-planner rule), e.g.
   TASK-nn  [ ]  fix  Class.method() – fix for failing TASK-mm
 
-Unplanned success criteria (no tasks until designed; see design Q7/Q8):
+Unplanned success criteria (see design Q7):
   SC 10.1–10.7  Tiered interface (guided/advanced mode): no owning class, no tasks.
-  SC 0.x        Only Home <-> Sim is covered; Main Menu and Saved Scenario screens are unplanned.
+  SC 0.x        Main Menu, Saved Scenarios and Settings are not separately mapped to criteria; navigation tasks
+                TASK-151–160 are planned under M-0 (design D12).
 
 Untagged tasks (no SC applies; foundation/infrastructure):
   TASK-13–17, 23, 24, 30, 35, 40, 42, 44, 47, 56–59, 79, 80, 83, 84, 86, 111, 149, 150

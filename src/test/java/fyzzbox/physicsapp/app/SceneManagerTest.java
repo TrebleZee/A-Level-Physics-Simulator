@@ -2,10 +2,12 @@ package fyzzbox.physicsapp.app;
 
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.ListView;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuBar;
 import javafx.scene.control.MenuItem;
 import javafx.stage.Stage;
+import javafx.stage.Window;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -85,6 +87,82 @@ class SceneManagerTest {
     }
 
     @Test
+    void startAndMainMenuNavigation_supportsForwardAndBack() throws Exception {
+        FxTestSupport.onFxThread(() -> {
+            sceneManager.showStartView();
+            button(stage, "Start").fire();
+
+            assertEquals("Physics Sim - Main Menu", stage.getTitle());
+            assertNotNull(stage.getScene().lookup("#loadSavedButton"));
+
+            button(stage, "#backButton").fire();
+
+            assertEquals("Physics Sim - Start", stage.getTitle());
+            assertNotNull(button(stage, "Start"));
+            return null;
+        });
+    }
+
+    @Test
+    void mainMenuActions_openSavedScenariosAndSettings() throws Exception {
+        FxTestSupport.onFxThread(() -> {
+            sceneManager.showMainMenuView();
+            button(stage, "#loadSavedButton").fire();
+
+            assertEquals("Physics Sim - Saved Scenarios", stage.getTitle());
+
+            sceneManager.showMainMenuView();
+            button(stage, "#settingsButton").fire();
+
+            Stage settingsStage = settingsWindow();
+            assertNotNull(settingsStage);
+            assertEquals("Physics Sim - Settings", settingsStage.getTitle());
+            settingsStage.close();
+            return null;
+        });
+    }
+
+    @Test
+    void savedScenarioNavigation_returnsToMenuAndOpensSelectedScenario() throws Exception {
+        FxTestSupport.onFxThread(() -> {
+            sceneManager.showMainMenuView();
+            button(stage, "#loadSavedButton").fire();
+            button(stage, "Back").fire();
+
+            assertEquals("Physics Sim - Main Menu", stage.getTitle());
+
+            button(stage, "#loadSavedButton").fire();
+            @SuppressWarnings("unchecked")
+            ListView<String> scenarios = (ListView<String>) stage.getScene().lookup("#builtinList");
+            assertNotNull(scenarios);
+            scenarios.getItems().add("Test scenario");
+            scenarios.getSelectionModel().select("Test scenario");
+            button(stage, "Open").fire();
+
+            assertEquals("Physics Sim - Simulation", stage.getTitle());
+            return null;
+        });
+    }
+
+    @Test
+    void simulationSettingsAndExit_routesToSettingsAndMainMenu() throws Exception {
+        FxTestSupport.onFxThread(() -> {
+            sceneManager.showSimulationView();
+            button(stage, "#settingsButton").fire();
+
+            Stage settingsStage = settingsWindow();
+            assertNotNull(settingsStage);
+            assertEquals("Physics Sim - Settings", settingsStage.getTitle());
+            assertEquals(stage, settingsStage.getOwner());
+            settingsStage.close();
+
+            menuItem(stage, "File", "Exit").fire();
+            assertEquals("Physics Sim - Main Menu", stage.getTitle());
+            return null;
+        });
+    }
+
+    @Test
     void simulationExit_returnsToMainMenu() throws Exception {
         FxTestSupport.onFxThread(() -> {
             sceneManager.showSimulationView();
@@ -135,5 +213,14 @@ class SceneManagerTest {
                 .filter(candidate -> itemText.equals(candidate.getText()))
                 .findFirst()
                 .orElseThrow();
+    }
+
+    private Stage settingsWindow() {
+        return Window.getWindows().stream()
+                .filter(Stage.class::isInstance)
+                .map(Stage.class::cast)
+                .filter(window -> "Physics Sim - Settings".equals(window.getTitle()))
+                .findFirst()
+                .orElse(null);
     }
 }

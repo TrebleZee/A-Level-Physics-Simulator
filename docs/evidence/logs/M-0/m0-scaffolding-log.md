@@ -35,5 +35,14 @@ Result: 5 tests passed, 0 failures, 0 errors. JaCoCo 0.8.11 does not support the
 ## Follow-up
 
 - Reconcile the backlog's Start ↔ Simulation requirement with the implemented Main Menu path.
-- Complete and record the visual FXML checks for Start and Simulation.
 - Review remaining M-0 housekeeping and mark tasks complete only after their acceptance checks pass.
+
+## 2026-11-27 readiness verification
+
+- Added explicit dark and light `ScrollPane`/viewport background selectors for the Object Inspector.
+- `mvn clean compile` equivalent run with JDK 25: passed using `.\mvnw.cmd clean compile`.
+- Targeted navigation tests: 11 passed, 0 failures, 0 errors with `SceneManagerTest`.
+- Full test suite with JaCoCo skipped: 14 passed, 0 failures, 0 errors using `.\mvnw.cmd '-Djacoco.skip=true' test`.
+- The default full test run executes all tests successfully but the JaCoCo 0.8.11 report phase fails because JDK 25 produces class file major version 69.
+- JavaFX application launch completed startup and remained running until stopped for smoke verification.
+- Manual visual recheck completed after the styling fix; the user confirmed the Object Inspector backing issue is fixed. The visual blocker is resolved.

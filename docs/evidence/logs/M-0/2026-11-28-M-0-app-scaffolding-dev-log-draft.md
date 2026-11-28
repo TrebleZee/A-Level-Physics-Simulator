@@ -1,7 +1,7 @@
 # Development Log: M-0 App Scaffolding
 
 **Status:** DRAFT (7 open ROBERT markers)
-**Branch:** m0/app-scaffolding   **PR:** not created
+**Branch:** m0/app-scaffolding   **PR:** https://github.com/TrebleZee/A-Level-Physics-Simulator/pull/8
 **Dates:** 2026-11-25 to 2026-11-28
 **Commits:** 9a4ecc4f..e33553a (13 commits)
 **Linked to:** Analysis features F-?; sub-systems S-8/S-9 and app scaffolding; success criteria SC 0.1–0.7

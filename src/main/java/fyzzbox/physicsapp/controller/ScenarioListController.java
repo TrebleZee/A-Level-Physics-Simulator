@@ -13,7 +13,7 @@ public class ScenarioListController {
     @FXML
     private void initialize() {
         if (builtinList != null && builtinList.getItems().isEmpty()) {
-            builtinList.getItems().add("Solar System");
+            builtinList.getItems();
         }
     }
 

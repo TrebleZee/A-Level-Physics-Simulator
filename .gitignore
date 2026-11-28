@@ -6,6 +6,8 @@ target/
 .kotlin
 .claude/
 .codex-work/
+.codex/
+.agents/
 
 
 ### IntelliJ IDEA ###

@@ -22,6 +22,11 @@ Decisions confirmed 23 Sep 2026:
        force values use Vector2D, matching the current NEA class table.
   D11 (19 Nov) Defer adding ScenarioController until that feature is designed; keep the existing
        ScenarioListController in the controller package.
+  D12 (26 Nov) Resolve Q8: M-0 covers Start <-> Main Menu -> New Simulation / Saved Scenarios / Settings;
+       Saved Scenarios returns to Main Menu or opens the simulation, and the simulation returns to Main Menu.
+       Settings is available from the Main Menu and simulation and is a modal window owned by the invoking view.
+       Implement only persistent app-level Dark/Light theme and Show Tooltips preferences, with apply/save/cancel
+       behaviour. Autosave, simulation/environment settings, and simulation display toggles are out of scope.
 
 Classes:
   Vector2D                                                    [S-1]
@@ -119,7 +124,7 @@ Classes:
     Methods:        render(snap) · drawShape(d) · drawVectorOverlay(d) [SC 7.x] · drawTrails(d) [SC 8.x]
     Depends on:     RenderSnapshot, BodyRenderData
 
-  SimulationCanvasController / InfoPanelController            [S-8]
+  SimulationController / InfoPanelController            [S-8]
     Methods:        initialise() · onModelUpdate(snap) / update(snap) · onBodySelected(b) [SC 1.4]
     Depends on:     EntityRenderer, RenderSnapshot
 
@@ -157,10 +162,6 @@ Open questions (not decided; flagged for Robert):
       single source of the reset target live?
   Q5  Uniform gravity rule: name, and whether the uniform and Newtonian rules can both be active at once.
   Q7  Feature 10 (tiered interface, SC 10.1–10.7): no class owns the mode state, and there are no backlog tasks.
-  Q8  Navigation: Diagram 5 has Start -> Main Menu -> Saved Scenarios / Sim, with Settings, but the M-0 tasks
-      and SC 0.x only cover Home <-> Sim. menu_view/saved_scenario FXML have no controllers.
-  Q9  Broadphase algorithm: Analysis says "partitioning space and checking recursively" (quadtree-style),
-      but Asana 2.6 plans a sorted AABB sweep. Pick one before writing 2.6 pseudocode.
   Q11 pom/module-info still pull in FXGL, ControlsFX and Ikonli, and the module is named com.rober.physicssim.
       Keep them or drop them? (Needs your say-so under CLAUDE.md.)
   Q12 SimulationState.fromJSON(json): void as an instance method, or a static factory returning a new state?

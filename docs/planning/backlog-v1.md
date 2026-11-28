@@ -40,6 +40,8 @@ M-0: App Scaffolding                      due 30 Sep · branch m0/app-scaffoldin
   TASK-158 [x]  test  App preference defaults and persistence (Q8)                                  asana_gid: 1220929687819458
   TASK-159 [x]  feat  Settings UI: apply/save/cancel app preferences (theme and tooltips only) (Q8) asana_gid: 1220929543821112
   TASK-160 [x]  test  Settings apply/save/cancel and theme across app views (Q8)                     asana_gid: 1220929900656581
+  TASK-161 [x]  fix   Object Inspector dark/light scroll background (M-0 follow-up)
+  TASK-162 [x]  fix   JaCoCo and Surefire compatibility with JDK 25 (M-0 infrastructure)
   Scope: navigation wiring only; saved-scenario loading/storage is not added here. Settings exclude autosave,
          simulation/environment values, and overlay/trail controls. See design-state D12.
 

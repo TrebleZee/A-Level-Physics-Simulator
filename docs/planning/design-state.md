@@ -1,5 +1,5 @@
 # FyzzBox – nea-planner Design State
-Reconciled 23 Sep 2026; follow-up decisions recorded 19 Nov 2026. Sources, highest authority first: CompSci-NEA-RO-current.docx (last saved 23 Sep), Robert's decisions, UML (Diagram 6), project memory, Asana, code.
+Reconciled 23 Sep 2026; follow-up decisions recorded 19 Nov 2026; M-0 implementation drift recorded 28 Nov 2026. Sources, highest authority first: CompSci-NEA-RO-current.docx (last saved 23 Sep), Robert's decisions, UML (Diagram 6), project memory, Asana, code.
 Paste this into a new conversation to resume Phase 1 or move on to Phase 2.
 
 ```
@@ -169,3 +169,9 @@ Open questions (not decided; flagged for Robert):
 
 === END DESIGN STATE ===
 ```
+
+Implementation drift after M-0:
+- AppPreferences | src/main/java/fyzzbox/physicsapp/app/AppPreferences.java@e33553a | the design state does not list an app-preferences class | persistent Dark/Light theme and Show Tooltips values are implemented as a separate app package class.
+- SceneManager theme routing | src/main/java/fyzzbox/physicsapp/app/SceneManager.java@e33553a | D12 specifies persistent app preferences and modal Settings | SceneManager now selects dark/light FXML and stylesheets and owns modal settings-window opening.
+- SimulationController rename | src/main/java/fyzzbox/physicsapp/controller/SimulationController.java@e33553a | design state names SimulationController / InfoPanelController [S-8] | M-0 implemented the existing scaffold under SimulationController and left physics actions placeholder-only.
+- Scenario loading remains deferred | src/main/java/fyzzbox/physicsapp/controller/ScenarioListController.java@e33553a | D12 says Saved Scenarios returns to Main Menu or opens the simulation | M-0 provides navigation and selection routing only; JSON loading/storage remains M-8 scope.

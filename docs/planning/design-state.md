@@ -1,5 +1,5 @@
 # FyzzBox – nea-planner Design State
-Reconciled 23 Sep 2026; follow-up decisions recorded 19 Nov 2026; M-0 implementation drift recorded 28 Nov 2026. Sources, highest authority first: CompSci-NEA-RO-current.docx (last saved 23 Sep), Robert's decisions, UML (Diagram 6), project memory, Asana, code.
+Reconciled 23 Sep 2026; follow-up decisions recorded 19 Nov 2026; M-0 implementation drift recorded 28 Nov 2026; M-1 implementation drift recorded 30 Nov 2026. Sources, highest authority first: CompSci-NEA-RO-current.docx (last saved 23 Sep), Robert's decisions, UML (Diagram 6), project memory, Asana, code.
 Paste this into a new conversation to resume Phase 1 or move on to Phase 2.
 
 ```
@@ -29,7 +29,7 @@ Decisions confirmed 23 Sep 2026:
        behaviour. Autosave, simulation/environment settings, and simulation display toggles are out of scope.
 
 Classes:
-  Vector2D                                                    [S-1]
+  Vector2D                                                    [S-1] [implemented M-1]
     Responsibility: Immutable 2D vector arithmetic.
     Fields:         x: double, y: double (finite, validated at construction)
     Methods:        Vector2D(x, y) · add(v) · subtract(v) · scale(s) · magnitude() · normalise() · dot(v)
@@ -175,3 +175,8 @@ Implementation drift after M-0:
 - SceneManager theme routing | src/main/java/fyzzbox/physicsapp/app/SceneManager.java@e33553a | D12 specifies persistent app preferences and modal Settings | SceneManager now selects dark/light FXML and stylesheets and owns modal settings-window opening.
 - SimulationController rename | src/main/java/fyzzbox/physicsapp/controller/SimulationController.java@e33553a | design state names SimulationController / InfoPanelController [S-8] | M-0 implemented the existing scaffold under SimulationController and left physics actions placeholder-only.
 - Scenario loading remains deferred | src/main/java/fyzzbox/physicsapp/controller/ScenarioListController.java@e33553a | D12 says Saved Scenarios returns to Main Menu or opens the simulation | M-0 provides navigation and selection routing only; JSON loading/storage remains M-8 scope.
+
+Implementation drift after M-1:
+- normalise spelling | src/main/java/fyzzbox/physicsapp/model/core/Vector2D.java@ee00d67 | design state lists normalise() | code method is normalize()
+- Extra vector ops | src/main/java/fyzzbox/physicsapp/model/core/Vector2D.java@ee00d67 | methods list ends at dot(v) | code also has negate(), cross(), and static zero()
+- Proposed class-entry edit (needs Robert decision before applying): add zero()/negate()/cross() and/or rename normalise→normalize in the Vector2D Methods line.

@@ -1,7 +1,7 @@
 # Development Log: M-1 Vector2D
 
 **Status:** DRAFT (6 open ROBERT markers)
-**Branch:** m1/vector2d   **PR:** {{pending draft PR URL}}
+**Branch:** m1/vector2d   **PR:** https://github.com/TrebleZee/A-Level-Physics-Simulator/pull/9
 **Dates:** 2026-11-30 to 2026-11-30
 **Commits:** ef96e43..ee00d67 (4 commits)
 **Linked to:** Analysis Feature F? (vector foundation); sub-system S-1; success criteria none tagged on TASK-13–16 (untagged foundation tasks)

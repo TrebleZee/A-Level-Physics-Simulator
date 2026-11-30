@@ -25,11 +25,10 @@ none in history
 
 - Method spelling: design state `normalise()` vs code `normalize()`.
 - Extra methods in code: `negate()`, `cross()`, static `zero()` (not on the design-state method list).
-- Proposed class-entry edit (needs Robert decision): update the Vector2D Methods line to match code.
 
 ## Design decisions
 
-{{ROBERT: Add the design justifications from your NEA write-up for this milestone.}}
+Slight scope creep - added `negate()`, `zero()` and `cross()` methods as they are useful for physics calculations.
 
 ## Checklist for Robert before this leaves draft
 

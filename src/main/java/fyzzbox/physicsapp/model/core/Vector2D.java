@@ -53,4 +53,28 @@ public final class Vector2D {
         return Math.hypot(x, y);
     }
 
+    public Vector2D normalize() {
+        // Returns a new vector that is the normalized (unit) vector of this vector.
+        double mag = magnitude();
+        if (mag == 0.0) {
+            return zero();
+        }
+        return scale(1.0 / mag);
+    }
+
+    public double dot(Vector2D other) {
+        // Returns the dot product of this vector and another vector.
+        return x * other.x + y * other.y;
+    }
+
+    public Vector2D negate() {
+        // Returns a new vector that is the negation of this vector.
+        return new Vector2D(-x, -y);
+    }
+
+    public double cross(Vector2D other) {
+        // Returns the cross product of this vector and another vector.
+        return x * other.y - y * other.x;
+    }
+
 }

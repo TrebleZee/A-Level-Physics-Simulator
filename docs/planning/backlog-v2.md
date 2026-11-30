@@ -8,7 +8,6 @@ Changes in v2:
 - Marked M-0 TASK-161 and TASK-162 complete.
 - Retained M-8 ownership of scenario loading/persistence work.
 - Recorded M-0 commit-footers and JaCoCo 0.8.16/JDK 25 verification evidence.
-```
 Source:     Reconstructed from the Asana FyzzBox Dev section (the canonical task list: no earlier backlog file
             was found in the repo or the CompSci folder), reconciled against CompSci-NEA-RO-current.docx
             and the 23 Sep decisions.
@@ -52,8 +51,8 @@ M-0: App Scaffolding                      due 30 Sep · branch m0/app-scaffoldin
          simulation/environment values, and overlay/trail controls. See design-state D12.
 
 M-1: Vector2D                             due 3 Oct · branch m1/vector2d
-  TASK-13  [ ]  feat  Vector2D() – finite-value validation (2.5)      asana_gid: 1216804297057308
-  TASK-14  [ ]  feat  Vector2D.add() / subtract() / scale()           asana_gid: 1216804297076899
+  TASK-13  [x]  feat  Vector2D() – finite-value validation (2.5)      asana_gid: 1216804297057308
+  TASK-14  [x]  feat  Vector2D.add() / subtract() / scale()           asana_gid: 1216804297076899
   TASK-15  [ ]  feat  Vector2D.magnitude() / normalise() / dot()      asana_gid: 1216804411585637
   TASK-16  [ ]  test  Vector2D (all methods; D-01..D-04)              asana_gid: 1216804395037023
 

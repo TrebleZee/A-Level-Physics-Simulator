@@ -364,6 +364,11 @@
     -fx-min-width: 240;
 }
 
+.inspector-scroll-pane,
+.inspector-scroll-pane .viewport {
+    -fx-background-color: #FFFFFF;
+}
+
 /* ============================================================
    CONTROL BAR
    ============================================================ */

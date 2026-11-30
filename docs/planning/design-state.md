@@ -1,0 +1,177 @@
+# FyzzBox – nea-planner Design State
+Reconciled 23 Sep 2026; follow-up decisions recorded 19 Nov 2026; M-0 implementation drift recorded 28 Nov 2026. Sources, highest authority first: CompSci-NEA-RO-current.docx (last saved 23 Sep), Robert's decisions, UML (Diagram 6), project memory, Asana, code.
+Paste this into a new conversation to resume Phase 1 or move on to Phase 2.
+
+```
+=== DESIGN STATE ===
+
+Decisions confirmed 23 Sep 2026:
+  D1  PhysicsRule is an INTERFACE (not an abstract class). Default detect() will be a Java default method.
+  D2  RewindBuffer is pushed every 5 ticks (Analysis F5, SC 5.10). MAXCAPACITY = 180 gives 30 s of rewind at 6 pushes/s.
+  D3  Two gravity rules: a uniform field (uses EnvSettings.surfaceGravity; SC 4.2/4.3) and pairwise Newtonian
+      gravity (GravityRule, BIG_G). ElectricFieldRule and DragRule are also rules; the "ThirdRule" question is closed
+      (DragRule).
+  D4  The success criteria table ends at SC 10.7. There is no SC 11.x.
+  D5  (earlier) dt is a fixed engine constant, World.DISCRETE_TIME_STEP, decoupled from playback speed.
+  D6  (earlier) World holds initState (the reset target and what gets serialised to JSON) and a live state.
+  D7  (earlier) EnvSettings can only be edited while stopped, and only takes effect on Reset.
+  D8  (earlier) Dragging a body while paused writes directly to initState.entities.
+  D9  (earlier) Retire the PhysicsWorld/NewtonianWorld/CollisionWorld/PlanetaryWorld hierarchy and Scenario/SolarSystemScenario.
+      Built-in and user scenarios are both SimulationState JSON.
+  D10 (19 Nov) Retire the legacy Particle, RigidBody, and Force types. Body is the model entity and its
+       force values use Vector2D, matching the current NEA class table.
+  D11 (19 Nov) Defer adding ScenarioController until that feature is designed; keep the existing
+       ScenarioListController in the controller package.
+  D12 (26 Nov) Resolve Q8: M-0 covers Start <-> Main Menu -> New Simulation / Saved Scenarios / Settings;
+       Saved Scenarios returns to Main Menu or opens the simulation, and the simulation returns to Main Menu.
+       Settings is available from the Main Menu and simulation and is a modal window owned by the invoking view.
+       Implement only persistent app-level Dark/Light theme and Show Tooltips preferences, with apply/save/cancel
+       behaviour. Autosave, simulation/environment settings, and simulation display toggles are out of scope.
+
+Classes:
+  Vector2D                                                    [S-1]
+    Responsibility: Immutable 2D vector arithmetic.
+    Fields:         x: double, y: double (finite, validated at construction)
+    Methods:        Vector2D(x, y) · add(v) · subtract(v) · scale(s) · magnitude() · normalise() · dot(v)
+    Depends on:     none
+
+  Body                                                        [S-2]
+    Responsibility: Holds one physical entity's state; integrates F=ma once per tick.
+    Fields:         position, velocity, force (accumulator), acceleration*, mass (>0), shape: Shape
+                    (* required by SC 7.5 and Asana TASK-112, but missing from the 2.5 Body table)
+    Methods:        Body() [SC 3.4 validation] · applyForce(f) [SC 3.4] · update(dt) [SC 1.2, 3.3]
+                    · getPosition() · getShape() · getters/setters
+    Depends on:     Vector2D, Shape
+
+  Shape (interface)                                           [S-2]
+    Responsibility: Geometry for broadphase bounds and narrowphase tests (CircleShape first).
+    Fields/Methods: not yet designed (Shape.ShapeType is referenced by DragRule.SHAPE_TO_CD)
+    Depends on:     Vector2D
+
+  PhysicsRule (interface)                                     [S-3]
+    Responsibility: Contract for one force law.
+    Methods:        detect(b): boolean [SC 4.3/4.4] · calculate(b): Vector2D · apply(b): void
+    Depends on:     Body, Vector2D
+    Implementations:
+      GravityRule            – pairwise Newtonian; BIG_G = 6.67E-11
+      <UniformGravityRule>   – NAME TBD; F = m·g using EnvSettings.surfaceGravity [SC 4.2, 4.3]
+      ElectricFieldRule      – ELEMENTARY_CHARGE = 1.6E-19; detect() overridden for charged bodies [SC 4.4]
+      DragRule               – SHAPE_TO_CD: Map<Shape.ShapeType, double>; uses EnvSettings.rho
+
+  CollisionDetector                                           [S-4]
+    Responsibility: Three-phase detection (broadphase, narrowphase, CCD).
+    Fields:         none designed (2.5 table empty)
+    Methods:        detect(a, b): boolean · getContactData(a, b): ContactData · CCD path (Asana TASK-54)
+    Depends on:     Body, Shape, ContactData
+
+  ContactData                                                 [S-4/S-5]
+    Responsibility: DTO carrying the contact normal and penetration depth from detector to resolver.
+    Fields:         not yet designed
+    Depends on:     Vector2D
+
+  CollisionResolver                                           [S-5]
+    Responsibility: Impulse-based velocity correction.
+    Methods:        resolve(a, b, c: ContactData) [SC 2.1, 2.4]
+    Depends on:     Body, ContactData
+
+  SimulationState                                             [S-6/S-7]
+    Responsibility: Data container for one moment of the simulation.
+    Fields:         entities: List<Body>, settings: EnvSettings, ruleConfigs: List<RuleConfig>,
+                    timeElapsed: double (>= 0, a multiple of DISCRETE_TIME_STEP)
+    Methods:        toJSON() · fromJSON(json) · getEntities()   [SC 9.8]
+    Depends on:     Body, EnvSettings, RuleConfig
+
+  EnvSettings                                                 [S-6]
+    Responsibility: Environment constants for a scenario.
+    Fields:         surfaceGravity, rho (>= 0), simWidth (> 0)
+    Depends on:     none
+
+  RuleConfig                                                  [S-6/S-7]
+    Responsibility: Serialisable record of an active rule and its parameters.
+    Fields:         not yet designed (a "valid rule type identifier" is required per 2.5)
+    Depends on:     none
+
+  World                                                       [S-6]
+    Responsibility: Orchestrates one tick: rules -> integrate -> detect -> resolve -> buffer push (every 5th tick).
+    Fields:         state (live), initState, buffer: RewindBuffer, rules: List<PhysicsRule>, detector, resolver,
+                    DISCRETE_TIME_STEP (> 0)
+    Methods:        step() · start() · pause() · setTimeScale(s) · restore(s)† · stepBack()† · state enum†
+                    († M-6 additions, not yet on the UML: Asana task due 24 Sep)
+    Depends on:     SimulationState, RewindBuffer, PhysicsRule, CollisionDetector, CollisionResolver
+                    (5 dependencies, above the >3 pushback threshold; acceptable for an orchestrator, but justify it in the write-up)
+
+  RewindBuffer                                                [S-7]
+    Responsibility: Fixed-capacity deque of past states.
+    Fields:         buffer: Deque<SimulationState>, MAXCAPACITY = 180
+    Methods:        push(s) · pop() · isFull() · isEmpty() (isEmpty is in Asana TASK-48 but not on the UML)
+    Depends on:     SimulationState
+
+  Environment                                                 [S-7]
+    Responsibility: Loads and saves scenario JSON; bridges controllers to World.
+    Fields:         world: World, state: SimulationState
+    Methods:        load(path) · save(path) · getState() · setInitialState() (Asana TASK-87)
+    Depends on:     World, SimulationState
+
+  RenderSnapshot / BodyRenderData                             [S-8]
+    Responsibility: Immutable DTO built from SimulationState, holding only what is needed to render.
+    Fields:         bodies: List<BodyRenderData>; BodyRenderData gains velocity/acceleration (TASK-114)
+    Methods:        build(s: SimulationState) [SC 1.3]
+    Depends on:     SimulationState
+
+  EntityRenderer                                              [S-8]
+    Responsibility: Draws shapes, vector overlays and trails onto a Canvas.
+    Fields:         canvas: Canvas, per-body trail history (Feature 8)
+    Methods:        render(snap) · drawShape(d) · drawVectorOverlay(d) [SC 7.x] · drawTrails(d) [SC 8.x]
+    Depends on:     RenderSnapshot, BodyRenderData
+
+  SimulationController / InfoPanelController            [S-8]
+    Methods:        initialise() · onModelUpdate(snap) / update(snap) · onBodySelected(b) [SC 1.4]
+    Depends on:     EntityRenderer, RenderSnapshot
+
+  TimeController                                              [S-9]
+    Responsibility: Pause, resume, scale, step and rewind; owns the AnimationTimer (per CLAUDE.md).
+    Fields:         world, buffer, restartPoint†
+    Methods:        pause() · step()/stepForward() [SC 5.8] · stepBackward() [SC 5.9] · setScale(s) · rewind() [SC 5.5–5.7]
+    Depends on:     World, RewindBuffer
+
+  EntityController                                            [S-9]
+    Methods:        addBody(b) [SC 3.1] · removeBody(id) [SC 3.2] · updateBodyProperties(id, props) [SC 6.1, 6.5]
+    Depends on:     Environment
+
+  EnvironmentController                                       [S-9]
+    Methods:        updateForce(key, val) [SC 6.3, 6.6] · updateSettings(key, val) [SC 6.4]
+    Depends on:     Environment
+
+  SettingsWindowController                                    [S-9]
+    Methods:        update() · onSettingChanged(key, val)
+    Depends on:     Environment (UML) / EnvironmentController
+
+  ScenarioController / ScenarioListController                 [not in UML, 2.5 or S-table]
+    Methods:        scanScenarios() · uploadScenario() · refresh()   (Asana TASK-137–146)
+    Depends on:     Environment
+
+Open questions (not decided; flagged for Robert):
+  Q1  M-6 TASK-59 "World.start() with AnimationTimer" puts a JavaFX type into the model, which breaks MVC and
+      contradicts CLAUDE.md (TimeController owns the timer). World.start/pause/setTimeScale also duplicate
+      TimeController.pause/setScale. Which class owns each responsibility?
+  Q2  With dt fixed (D5), what does setTimeScale change: the number of step() calls per frame, or the timer
+      interval? Analysis F5 still says the multiplier "affects dt".
+  Q3  PhysicsRule's enabled flag (TASK-26): an interface can't hold instance state. Does it live in each
+      implementation, in RuleConfig, or does "toggled off" mean "removed from World.rules"?
+  Q4  initState is on World (2.5), but Environment also has state and setInitialState(). Where does the
+      single source of the reset target live?
+  Q5  Uniform gravity rule: name, and whether the uniform and Newtonian rules can both be active at once.
+  Q7  Feature 10 (tiered interface, SC 10.1–10.7): no class owns the mode state, and there are no backlog tasks.
+  Q11 pom/module-info still pull in FXGL, ControlsFX and Ikonli, and the module is named com.rober.physicssim.
+      Keep them or drop them? (Needs your say-so under CLAUDE.md.)
+  Q12 SimulationState.fromJSON(json): void as an instance method, or a static factory returning a new state?
+  Q13 Wall elasticity (Feature 6): a boundary property or a CollisionResolver parameter? (Open in M-8.)
+
+=== END DESIGN STATE ===
+```
+
+Implementation drift after M-0:
+- AppPreferences | src/main/java/fyzzbox/physicsapp/app/AppPreferences.java@e33553a | the design state does not list an app-preferences class | persistent Dark/Light theme and Show Tooltips values are implemented as a separate app package class.
+- SceneManager theme routing | src/main/java/fyzzbox/physicsapp/app/SceneManager.java@e33553a | D12 specifies persistent app preferences and modal Settings | SceneManager now selects dark/light FXML and stylesheets and owns modal settings-window opening.
+- SimulationController rename | src/main/java/fyzzbox/physicsapp/controller/SimulationController.java@e33553a | design state names SimulationController / InfoPanelController [S-8] | M-0 implemented the existing scaffold under SimulationController and left physics actions placeholder-only.
+- Scenario loading remains deferred | src/main/java/fyzzbox/physicsapp/controller/ScenarioListController.java@e33553a | D12 says Saved Scenarios returns to Main Menu or opens the simulation | M-0 provides navigation and selection routing only; JSON loading/storage remains M-8 scope.

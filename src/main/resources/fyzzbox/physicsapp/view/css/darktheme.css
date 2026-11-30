@@ -348,6 +348,11 @@
     -fx-min-width: 240;
 }
 
+.inspector-scroll-pane,
+.inspector-scroll-pane .viewport {
+    -fx-background-color: #222222;
+}
+
 .control-bar {
     -fx-background-color: #222222;
     -fx-padding: 5 10;

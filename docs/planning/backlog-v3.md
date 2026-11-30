@@ -70,11 +70,11 @@ M-2: Body                                 due 4 Oct · branch m2/body
   TASK-23  [ ]  feat  Body getters + setters                          asana_gid: 1216804297260290
   TASK-112 [ ]  feat  Body.acceleration field [SC 7.5]                asana_gid: 1216833478723465
   TASK-113 [ ]  test  Body.acceleration field [SC 7.5]                asana_gid: 1216833478957344
-  TASK-163 [ ]  feat  Shape geometry contract (shape type, area, half-extents)
-  TASK-164 [ ]  feat  CircleShape – positive finite radius and geometry
-  TASK-165 [ ]  test  CircleShape – validation, area, type, and half-extents
-  TASK-166 [ ]  feat  SquareShape – positive finite side length and geometry
-  TASK-167 [ ]  test  SquareShape – validation, area, type, and half-extents
+  TASK-163 [x]  feat  Shape geometry contract (shape type, area, half-extents)
+  TASK-164 [x]  feat  CircleShape – positive finite radius and geometry
+  TASK-165 [x]  test  CircleShape – validation, area, type, and half-extents
+  TASK-166 [x]  feat  SquareShape – positive finite side length and geometry
+  TASK-167 [x]  test  SquareShape – validation, area, type, and half-extents
 
 M-3: PhysicsRule + CollisionDetector      due 6 Oct · branch m3/rules-and-detection
   TASK-24  [ ]  feat  PhysicsRule (interface) (CHANGED – was "abstract class"; D1)   asana_gid: 1216804297367528

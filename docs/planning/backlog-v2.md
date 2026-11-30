@@ -53,8 +53,8 @@ M-0: App Scaffolding                      due 30 Sep · branch m0/app-scaffoldin
 M-1: Vector2D                             due 3 Oct · branch m1/vector2d
   TASK-13  [x]  feat  Vector2D() – finite-value validation (2.5)      asana_gid: 1216804297057308
   TASK-14  [x]  feat  Vector2D.add() / subtract() / scale()           asana_gid: 1216804297076899
-  TASK-15  [ ]  feat  Vector2D.magnitude() / normalise() / dot()      asana_gid: 1216804411585637
-  TASK-16  [ ]  test  Vector2D (all methods; D-01..D-04)              asana_gid: 1216804395037023
+  TASK-15  [x]  feat  Vector2D.magnitude() / normalise() / dot()      asana_gid: 1216804411585637
+  TASK-16  [x]  test  Vector2D (all methods; D-01..D-04)              asana_gid: 1216804395037023
 
 M-2: Body                                 due 4 Oct · branch m2/body
   TASK-17  [ ]  feat  Body() – mass > 0 validation                    asana_gid: 1216804394850959

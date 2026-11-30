@@ -33,4 +33,24 @@ public final class Vector2D {
         return y;
     }
 
+    public Vector2D add(Vector2D other) {
+        // Returns a new vector that is the sum of this vector and another vector.
+        return new Vector2D(x + other.x, y + other.y);
+    }
+
+    public Vector2D subtract(Vector2D other) {
+        // Returns a new vector that is the difference of this vector and another vector.
+        return new Vector2D(x - other.x, y - other.y);
+    }
+
+    public Vector2D scale(double scalar) {
+        // Returns a new vector that is the product of this vector and a scalar.
+        return new Vector2D(x * scalar, y * scalar);
+    }
+
+    public double magnitude() {
+        // Returns the magnitude (length) of the vector.
+        return Math.hypot(x, y);
+    }
+
 }

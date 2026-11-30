@@ -8,6 +8,8 @@ Changes in v3:
 - Marked M-1 TASK-13–16 complete from git trailers Closes: TASK 13..16 (ef96e43..ee00d67).
 - Recorded M-1 Vector2DTest evidence: 13 tests pass; Vector2D JaCoCo 100% line/branch.
 - Asana not synced in this run (connector unavailable); git/backlog used for M-1 completion.
+- Added M-2 shape contract, circle, square, and test tasks (TASK-163–167; local backlog entries, Asana IDs pending).
+- Marked TASK-20's position-first integration order as a design shift (D13); targeted BodyTest (7 tests) and the full suite (34 tests) pass after the change.
 Source:     Reconstructed from the Asana FyzzBox Dev section (the canonical task list: no earlier backlog file
             was found in the repo or the CompSci folder), reconciled against CompSci-NEA-RO-current.docx
             and the 23 Sep decisions.
@@ -15,8 +17,9 @@ Status:     Completion for M-0 taken from prior Asana sync; M-1 TASK-13–16 com
             (Asana not re-checked 30 Nov 2026). TASK-01–12, TASK-149–162, TASK-13–16 are complete.
             Where scaffold code already exists (TimeController pause/scale), the
             task stays [ ] until it is verified by its test.
-asana_gid:  One gid per task; TASK-151–160 were added to Asana on 26 Nov 2026. Asana holds a duplicate of
+asana_gid:  One gid per synced task; TASK-151–160 were added to Asana on 26 Nov 2026. Asana holds a duplicate of
             every M-0 to M-3 subtask; see "Asana cleanup" below.
+            M-2 TASK-163–167 are local backlog additions only; their Asana IDs are pending sync.
 Key:        ~~struck~~ = superseded; (NEW) = added in v1 from a 23 Sep decision; (CHANGED) = renamed or re-scoped.
 
 M-0: App Scaffolding                      due 30 Sep · branch m0/app-scaffolding
@@ -61,12 +64,17 @@ M-2: Body                                 due 4 Oct · branch m2/body
   TASK-17  [ ]  feat  Body() – mass > 0 validation                    asana_gid: 1216804394850959
   TASK-18  [ ]  feat  Body.applyForce() [SC 3.4]                      asana_gid: 1216804297262643
   TASK-19  [ ]  test  Body.applyForce() [SC 3.4]                      asana_gid: 1216804394758950
-  TASK-20  [ ]  feat  Body.update() [SC 1.2, 3.3]                     asana_gid: 1216804297527982
+  TASK-20  [ ]  feat  Body.update() [SC 1.2, 3.3] (DESIGN SHIFT – position-first Euler; D13)  asana_gid: 1216804297527982
   TASK-21  [ ]  test  Body.update() – F=ma integration [SC 1.2, 3.3]  asana_gid: 1216804239942413
   TASK-22  [ ]  test  Body.update() – accumulator reset [SC 3.4]      asana_gid: 1216804508026837
   TASK-23  [ ]  feat  Body getters + setters                          asana_gid: 1216804297260290
   TASK-112 [ ]  feat  Body.acceleration field [SC 7.5]                asana_gid: 1216833478723465
   TASK-113 [ ]  test  Body.acceleration field [SC 7.5]                asana_gid: 1216833478957344
+  TASK-163 [ ]  feat  Shape geometry contract (shape type, area, half-extents)
+  TASK-164 [ ]  feat  CircleShape – positive finite radius and geometry
+  TASK-165 [ ]  test  CircleShape – validation, area, type, and half-extents
+  TASK-166 [ ]  feat  SquareShape – positive finite side length and geometry
+  TASK-167 [ ]  test  SquareShape – validation, area, type, and half-extents
 
 M-3: PhysicsRule + CollisionDetector      due 6 Oct · branch m3/rules-and-detection
   TASK-24  [ ]  feat  PhysicsRule (interface) (CHANGED – was "abstract class"; D1)   asana_gid: 1216804297367528

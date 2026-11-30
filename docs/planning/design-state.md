@@ -27,6 +27,9 @@ Decisions confirmed 23 Sep 2026:
        Settings is available from the Main Menu and simulation and is a modal window owned by the invoking view.
        Implement only persistent app-level Dark/Light theme and Show Tooltips preferences, with apply/save/cancel
        behaviour. Autosave, simulation/environment settings, and simulation display toggles are out of scope.
+  D13 (30 Nov) M-2 integration uses position-first explicit Euler: update position from the velocity at the start
+       of the tick, then update velocity from the current acceleration. This intentionally shifts from the
+       velocity-first order used by the legacy Particle prototype/current M-2 implementation before this decision.
 
 Classes:
   Vector2D                                                    [S-1] [implemented M-1]
@@ -39,14 +42,15 @@ Classes:
     Responsibility: Holds one physical entity's state; integrates F=ma once per tick.
     Fields:         position, velocity, force (accumulator), acceleration*, mass (>0), shape: Shape
                     (* required by SC 7.5 and Asana TASK-112, but missing from the 2.5 Body table)
-    Methods:        Body() [SC 3.4 validation] · applyForce(f) [SC 3.4] · update(dt) [SC 1.2, 3.3]
+    Methods:        Body() [SC 3.4 validation] · applyForce(f) [SC 3.4] · update(dt) [SC 1.2, 3.3; D13]
                     · getPosition() · getShape() · getters/setters
     Depends on:     Vector2D, Shape
 
   Shape (interface)                                           [S-2]
     Responsibility: Geometry for broadphase bounds and narrowphase tests (CircleShape first).
-    Fields/Methods: not yet designed (Shape.ShapeType is referenced by DragRule.SHAPE_TO_CD)
-    Depends on:     Vector2D
+    Fields/Methods: ShapeType · getShapeType() · getArea() · getHalfWidth() · getHalfHeight(); CircleShape(radius);
+                    SquareShape(sideLength)
+    Depends on:     none (Body owns world position)
 
   PhysicsRule (interface)                                     [S-3]
     Responsibility: Contract for one force law.
@@ -180,3 +184,6 @@ Implementation drift after M-1:
 - normalise spelling | src/main/java/fyzzbox/physicsapp/model/core/Vector2D.java@ee00d67 | design state lists normalise() | code method is normalize()
 - Extra vector ops | src/main/java/fyzzbox/physicsapp/model/core/Vector2D.java@ee00d67 | methods list ends at dot(v) | code also has negate(), cross(), and static zero()
 - Proposed class-entry edit (needs Robert decision before applying): add zero()/negate()/cross() and/or rename normalise→normalize in the Vector2D Methods line.
+
+Implementation/design shift after M-1:
+- Position-first integration | src/main/java/fyzzbox/physicsapp/model/core/rigidbodies/Body.java | the legacy Particle prototype and initial M-2 implementation updated velocity before position | D13 selects explicit Euler: position uses the pre-update velocity, then velocity uses the current acceleration.

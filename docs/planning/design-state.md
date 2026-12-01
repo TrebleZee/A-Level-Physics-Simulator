@@ -1,5 +1,6 @@
 # FyzzBox – nea-planner Design State
-Reconciled 23 Sep 2026; follow-up decisions recorded 19 Nov 2026; M-0 implementation drift recorded 28 Nov 2026; M-1 implementation drift recorded 30 Nov 2026. Sources, highest authority first: CompSci-NEA-RO-current.docx (last saved 23 Sep), Robert's decisions, UML (Diagram 6), project memory, Asana, code.
+Reconciled 23 Sep 2026; follow-up decisions recorded 19 Nov 2026; M-0 implementation drift recorded 28 Nov 2026; M-1 implementation drift recorded 30 Nov 2026; M-2 implementation status and drift recorded 1 Dec 2026. Sources, highest authority first: CompSci-NEA-RO-current.docx (last saved 23 Sep), Robert's decisions, UML (Diagram 6), project memory, Asana, code.
+Updated 1 Dec 2026: marked Body and the M-2 shape types implemented; retained the recorded D13 and Body shape-setter drift.
 Paste this into a new conversation to resume Phase 1 or move on to Phase 2.
 
 ```
@@ -39,7 +40,7 @@ Classes:
     Methods:        Vector2D(x, y) · add(v) · subtract(v) · scale(s) · magnitude() · normalise() · dot(v)
     Depends on:     none
 
-  Body                                                        [S-2]
+  Body                                                        [S-2] [implemented M-2]
     Responsibility: Holds one physical entity's state; integrates F=ma once per tick.
     Fields:         position, velocity, force (accumulator), acceleration*, mass (>0), shape: Shape
                     (* required by SC 7.5 and Asana TASK-112, but missing from the 2.5 Body table)
@@ -47,10 +48,10 @@ Classes:
                     · getPosition() · getShape() · getters/setters
     Depends on:     Vector2D, Shape
 
-  Shape (interface)                                           [S-2]
+  Shape (interface)                                           [S-2] [implemented M-2]
     Responsibility: Geometry for broadphase bounds and narrowphase tests (CircleShape first).
-    Fields/Methods: ShapeType · getShapeType() · getArea() · getHalfWidth() · getHalfHeight(); CircleShape(radius);
-                    SquareShape(sideLength)
+    Fields/Methods: ShapeType · getShapeType() · getArea() · getHalfWidth() · getHalfHeight(); CircleShape(radius) [implemented M-2];
+                    SquareShape(sideLength) [implemented M-2]
     Depends on:     none (Body owns world position)
 
   PhysicsRule (interface)                                     [S-3]

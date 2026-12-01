@@ -10,6 +10,7 @@ Changes in v3:
 - Asana not synced in this run (connector unavailable); git/backlog used for M-1 completion.
 - Added M-2 shape contract, circle, square, and test tasks (TASK-163–167; local backlog entries, Asana IDs pending).
 - Marked TASK-20's position-first integration order as a design shift (D13); targeted BodyTest (7 tests) and the full suite (34 tests) pass after the change.
+- Expanded BodyTest to 12 passing cases; added evidence drafts and completed Body test tasks TASK-19, TASK-21, TASK-22, and TASK-113.
 Source:     Reconstructed from the Asana FyzzBox Dev section (the canonical task list: no earlier backlog file
             was found in the repo or the CompSci folder), reconciled against CompSci-NEA-RO-current.docx
             and the 23 Sep decisions.
@@ -63,13 +64,13 @@ M-1: Vector2D                             due 3 Oct · branch m1/vector2d
 M-2: Body                                 due 4 Oct · branch m2/body
   TASK-17  [ ]  feat  Body() – mass > 0 validation                    asana_gid: 1216804394850959
   TASK-18  [ ]  feat  Body.applyForce() [SC 3.4]                      asana_gid: 1216804297262643
-  TASK-19  [ ]  test  Body.applyForce() [SC 3.4]                      asana_gid: 1216804394758950
+  TASK-19  [x]  test  Body.applyForce() [SC 3.4]                      asana_gid: 1216804394758950
   TASK-20  [ ]  feat  Body.update() [SC 1.2, 3.3] (DESIGN SHIFT – position-first Euler; D13)  asana_gid: 1216804297527982
-  TASK-21  [ ]  test  Body.update() – F=ma integration [SC 1.2, 3.3]  asana_gid: 1216804239942413
-  TASK-22  [ ]  test  Body.update() – accumulator reset [SC 3.4]      asana_gid: 1216804508026837
+  TASK-21  [x]  test  Body.update() – F=ma integration [SC 1.2, 3.3]  asana_gid: 1216804239942413
+  TASK-22  [x]  test  Body.update() – accumulator reset [SC 3.4]      asana_gid: 1216804508026837
   TASK-23  [ ]  feat  Body getters + setters                          asana_gid: 1216804297260290
   TASK-112 [ ]  feat  Body.acceleration field [SC 7.5]                asana_gid: 1216833478723465
-  TASK-113 [ ]  test  Body.acceleration field [SC 7.5]                asana_gid: 1216833478957344
+  TASK-113 [x]  test  Body.acceleration field [SC 7.5]                asana_gid: 1216833478957344
   TASK-163 [x]  feat  Shape geometry contract (shape type, area, half-extents)
   TASK-164 [x]  feat  CircleShape – positive finite radius and geometry
   TASK-165 [x]  test  CircleShape – validation, area, type, and half-extents

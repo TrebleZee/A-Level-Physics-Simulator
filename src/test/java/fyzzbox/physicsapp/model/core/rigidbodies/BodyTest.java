@@ -35,24 +35,42 @@ class BodyTest {
         Body body = createBody(2.0);
 
         assertEquals(2.0, body.getMass());
+        assertSame(TEST_SHAPE, body.getShape());
+        assertEquals(0.0, body.getPosition().x());
+        assertEquals(0.0, body.getPosition().y());
+        assertEquals(0.0, body.getVelocity().x());
+        assertEquals(0.0, body.getVelocity().y());
+        assertEquals(0.0, body.getCharge());
         assertEquals(0.0, body.getAcceleration().x());
         assertEquals(0.0, body.getAcceleration().y());
     }
 
     @Test
     void constructor_rejectsNonPositiveOrNonFiniteMass() {
-        for (double mass : new double[]{0.0, -1.0, Double.NaN, Double.POSITIVE_INFINITY}) {
+        for (double mass : new double[]{0.0, -1.0, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
             assertThrows(IllegalArgumentException.class, () -> createBody(mass));
         }
+    }
+
+    @Test
+    void constructor_rejectsInvalidIdOrNullState() {
+        Vector2D zero = Vector2D.zero();
+
+        assertThrows(IllegalArgumentException.class, () -> new Body(0, TEST_SHAPE, zero, zero, 1.0, 0.0));
+        assertThrows(IllegalArgumentException.class, () -> new Body(-1, TEST_SHAPE, zero, zero, 1.0, 0.0));
+        assertThrows(IllegalArgumentException.class, () -> new Body(1, null, zero, zero, 1.0, 0.0));
+        assertThrows(IllegalArgumentException.class, () -> new Body(1, TEST_SHAPE, null, zero, 1.0, 0.0));
+        assertThrows(IllegalArgumentException.class, () -> new Body(1, TEST_SHAPE, zero, null, 1.0, 0.0));
     }
 
     @Test
     void setMass_rejectsNonPositiveOrNonFiniteMass() {
         Body body = createBody(2.0);
 
-        for (double mass : new double[]{0.0, -1.0, Double.NaN, Double.POSITIVE_INFINITY}) {
+        for (double mass : new double[]{0.0, -1.0, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
             assertThrows(IllegalArgumentException.class, () -> body.setMass(mass));
         }
+        assertEquals(2.0, body.getMass());
     }
 
     @Test
@@ -84,15 +102,55 @@ class BodyTest {
     }
 
     @Test
+    void applyForce_rejectsNull() {
+        Body body = createBody(2.0);
+
+        assertThrows(IllegalArgumentException.class, () -> body.applyForce(null));
+    }
+
+    @Test
+    void setForce_replacesTheForceAccumulator() {
+        Body body = createBody(2.0);
+        body.applyForce(new Vector2D(100.0, 100.0));
+        body.setForce(new Vector2D(4.0, -2.0));
+
+        body.update(0.0);
+
+        assertEquals(2.0, body.getAcceleration().x());
+        assertEquals(-1.0, body.getAcceleration().y());
+    }
+
+    @Test
+    void update_usesVelocityAtStartOfTickForPosition() {
+        Body body = new Body(1, TEST_SHAPE, new Vector2D(1.0, 2.0), new Vector2D(3.0, -4.0), 2.0, 0.0);
+        body.applyForce(new Vector2D(4.0, 2.0));
+
+        body.update(0.5);
+
+        assertEquals(2.5, body.getPosition().x());
+        assertEquals(0.0, body.getPosition().y());
+        assertEquals(4.0, body.getVelocity().x());
+        assertEquals(-3.5, body.getVelocity().y());
+        assertEquals(2.0, body.getAcceleration().x());
+        assertEquals(1.0, body.getAcceleration().y());
+    }
+
+    @Test
     void update_clearsAccumulatedForceAfterTheTick() {
         Body body = createBody(2.0);
         body.applyForce(new Vector2D(4.0, 0.0));
 
         body.update(0.5);
+        assertEquals(2.0, body.getAcceleration().x());
+        assertEquals(0.0, body.getAcceleration().y());
+        assertEquals(1.0, body.getVelocity().x());
+        assertEquals(0.0, body.getPosition().x());
+
         body.update(0.5);
 
         assertEquals(1.0, body.getVelocity().x());
         assertEquals(0.0, body.getAcceleration().x());
+        assertEquals(0.0, body.getAcceleration().y());
         assertEquals(0.5, body.getPosition().x());
     }
 
@@ -127,11 +185,27 @@ class BodyTest {
         body.setVelocity(velocity);
         body.setMass(3.0);
         body.setShape(shape);
+        body.setCharge(-2.0);
+        Vector2D acceleration = new Vector2D(9.0, 10.0);
+        body.setAcceleration(acceleration);
 
         assertSame(position, body.getPosition());
         assertSame(velocity, body.getVelocity());
         assertEquals(3.0, body.getMass());
         assertSame(shape, body.getShape());
+        assertEquals(-2.0, body.getCharge());
+        assertSame(acceleration, body.getAcceleration());
+    }
+
+    @Test
+    void setters_rejectNullState() {
+        Body body = createBody(2.0);
+
+        assertThrows(IllegalArgumentException.class, () -> body.setPosition(null));
+        assertThrows(IllegalArgumentException.class, () -> body.setVelocity(null));
+        assertThrows(IllegalArgumentException.class, () -> body.setShape(null));
+        assertThrows(IllegalArgumentException.class, () -> body.setForce(null));
+        assertThrows(IllegalArgumentException.class, () -> body.setAcceleration(null));
     }
 
     private static Body createBody(double mass) {

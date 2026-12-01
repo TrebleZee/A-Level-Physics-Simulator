@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BodyTest {
     private static final Shape TEST_SHAPE = new Shape() {
@@ -83,8 +84,8 @@ class BodyTest {
 
         assertEquals(4.0, body.getAcceleration().x());
         assertEquals(2.0, body.getAcceleration().y());
-        assertEquals(0.0, body.getPosition().x());
-        assertEquals(0.0, body.getPosition().y());
+        assertEquals(0.5, body.getPosition().x());
+        assertEquals(0.25, body.getPosition().y());
         assertEquals(2.0, body.getVelocity().x());
         assertEquals(1.0, body.getVelocity().y());
     }
@@ -121,18 +122,39 @@ class BodyTest {
     }
 
     @Test
-    void update_usesVelocityAtStartOfTickForPosition() {
+    void update_usesConstantAccelerationForPositionBeforeUpdatingVelocity() {
         Body body = new Body(1, TEST_SHAPE, new Vector2D(1.0, 2.0), new Vector2D(3.0, -4.0), 2.0, 0.0);
         body.applyForce(new Vector2D(4.0, 2.0));
 
         body.update(0.5);
 
-        assertEquals(2.5, body.getPosition().x());
-        assertEquals(0.0, body.getPosition().y());
+        assertEquals(2.75, body.getPosition().x());
+        assertEquals(0.125, body.getPosition().y());
         assertEquals(4.0, body.getVelocity().x());
         assertEquals(-3.5, body.getVelocity().y());
         assertEquals(2.0, body.getAcceleration().x());
         assertEquals(1.0, body.getAcceleration().y());
+    }
+
+    @Test
+    void update_matchesConstantAccelerationAfterOneSecondAtBaseTimeStep() {
+        Body body = createBody(1.0);
+        double timeStep = 1.0 / 60.0;
+        double expectedPosition = 0.5 * 9.81;
+
+        for (int tick = 0; tick < 60; tick++) {
+            body.applyForce(new Vector2D(9.81, 0.0));
+            body.update(timeStep);
+        }
+
+        double actualPosition = body.getPosition().x();
+        double relativeError = Math.abs(actualPosition - expectedPosition) / expectedPosition;
+
+        assertTrue(relativeError <= 0.01, "Position error must be at most 1% after one simulated second");
+        assertEquals(expectedPosition, actualPosition, 1.0e-10);
+        assertEquals(9.81, body.getVelocity().x(), 1.0e-10);
+        assertEquals(9.81, body.getAcceleration().x(), 1.0e-10);
+        assertEquals(0.0, body.getPosition().y(), 1.0e-10);
     }
 
     @Test
@@ -144,14 +166,14 @@ class BodyTest {
         assertEquals(2.0, body.getAcceleration().x());
         assertEquals(0.0, body.getAcceleration().y());
         assertEquals(1.0, body.getVelocity().x());
-        assertEquals(0.0, body.getPosition().x());
+        assertEquals(0.25, body.getPosition().x());
 
         body.update(0.5);
 
         assertEquals(1.0, body.getVelocity().x());
         assertEquals(0.0, body.getAcceleration().x());
         assertEquals(0.0, body.getAcceleration().y());
-        assertEquals(0.5, body.getPosition().x());
+        assertEquals(0.75, body.getPosition().x());
     }
 
     @Test

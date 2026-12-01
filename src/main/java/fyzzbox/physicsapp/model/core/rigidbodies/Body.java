@@ -36,7 +36,7 @@ public class Body {
 
     public void update(double dt) {
         acceleration = force.scale(1.0 / mass);
-        position = position.add(velocity.scale(dt));
+        position = position.add(velocity.scale(dt).add(acceleration.scale(0.5 * dt * dt)));
         velocity = velocity.add(acceleration.scale(dt));
         force = Vector2D.zero();
     }

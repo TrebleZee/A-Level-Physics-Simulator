@@ -12,7 +12,8 @@ Decisions confirmed 23 Sep 2026:
       gravity (GravityRule, BIG_G). ElectricFieldRule and DragRule are also rules; the "ThirdRule" question is closed
       (DragRule).
   D4  The success criteria table ends at SC 10.7. There is no SC 11.x.
-  D5  (earlier) dt is a fixed engine constant, World.DISCRETE_TIME_STEP, decoupled from playback speed.
+  D5  (earlier; numeric value confirmed 1 Dec 2026) dt is a fixed engine constant, World.DISCRETE_TIME_STEP = 1/60 s,
+      decoupled from playback speed.
   D6  (earlier) World holds initState (the reset target and what gets serialised to JSON) and a live state.
   D7  (earlier) EnvSettings can only be edited while stopped, and only takes effect on Reset.
   D8  (earlier) Dragging a body while paused writes directly to initState.entities.
@@ -27,9 +28,9 @@ Decisions confirmed 23 Sep 2026:
        Settings is available from the Main Menu and simulation and is a modal window owned by the invoking view.
        Implement only persistent app-level Dark/Light theme and Show Tooltips preferences, with apply/save/cancel
        behaviour. Autosave, simulation/environment settings, and simulation display toggles are out of scope.
-  D13 (30 Nov) M-2 integration uses position-first explicit Euler: update position from the velocity at the start
-       of the tick, then update velocity from the current acceleration. This intentionally shifts from the
-       velocity-first order used by the legacy Particle prototype/current M-2 implementation before this decision.
+  D13 (30 Nov; clarified 1 Dec 2026) M-2 integration calculates acceleration from force/mass, updates position by
+       v*dt + 0.5*a*dt^2, then updates velocity by a*dt. This position-first formula is exact for constant
+       acceleration over a tick and differs from the velocity-first legacy Particle integration order.
 
 Classes:
   Vector2D                                                    [S-1] [implemented M-1]
@@ -186,4 +187,7 @@ Implementation drift after M-1:
 - Proposed class-entry edit (needs Robert decision before applying): add zero()/negate()/cross() and/or rename normalise→normalize in the Vector2D Methods line.
 
 Implementation/design shift after M-1:
-- Position-first integration | src/main/java/fyzzbox/physicsapp/model/core/rigidbodies/Body.java | the legacy Particle prototype and initial M-2 implementation updated velocity before position | D13 selects explicit Euler: position uses the pre-update velocity, then velocity uses the current acceleration.
+- Position-first integration | src/main/java/fyzzbox/physicsapp/model/core/rigidbodies/Body.java | the legacy Particle prototype and initial D13 wording used explicit Euler | clarified 1 Dec 2026: position uses v*dt + 0.5*a*dt^2 before velocity is updated, making the tick exact for constant acceleration.
+
+Implementation/design drift after M-2:
+- Body shape setter | `Body.setShape()` / Asana TASK-23 | TASK-23 originally listed `setRadius`; the implemented API stores a `Shape` reference and exposes `setShape()` | `CircleShape` and `SquareShape` are immutable, so changing dimensions means replacing the shape object rather than mutating its radius. This is an intentional API/design drift, not a missing `setRadius()` method.

@@ -82,7 +82,7 @@ M-2: Body                                 due 4 Oct · branch m2/body
   TASK-169 [x]  test  One-second F=ma integration within 1% [SC 1.2, 3.3]        asana_gid: 1221048069202485
   TASK-170 [x]  docs  Update TASK-21 NEA evidence with quantitative result        asana_gid: 1221048162201979
   TASK-171 [x]  chore Record TASK-23 setRadius/setShape design drift              asana_gid: 1221048162598836
-  TASK-172 [ ]  chore Finalize M-2 PR scope and validation                        asana_gid: 1221048162598673
+  TASK-172 [x]  chore Finalize M-2 PR scope and validation                        asana_gid: 1221048162598673
 
 M-3: PhysicsRule + CollisionDetector      due 6 Oct · branch m3/rules-and-detection
   TASK-24  [ ]  feat  PhysicsRule (interface) (CHANGED – was "abstract class"; D1)   asana_gid: 1216804297367528

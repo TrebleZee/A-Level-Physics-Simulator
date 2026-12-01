@@ -5,6 +5,7 @@ target/
 .github/
 .kotlin
 .claude/
+.junie/
 .codex-work/
 .codex/
 .agents/

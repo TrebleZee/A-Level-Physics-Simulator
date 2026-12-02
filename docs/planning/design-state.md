@@ -1,6 +1,6 @@
 # FyzzBox – nea-planner Design State
 Reconciled 23 Sep 2026; follow-up decisions recorded 19 Nov 2026; M-0 implementation drift recorded 28 Nov 2026; M-1 implementation drift recorded 30 Nov 2026; M-2 implementation status and drift recorded 1 Dec 2026; M-3 requirements and coverage reconciled 2 Dec 2026. Authority: docs/Final and current NEA docs/CompSci-NEA-RO-current.docx for requirements/design; Robert's recorded decisions for clarifications; Asana for live task status; code for implementation evidence.
-Updated 2 Dec 2026: confirmed M-3's sort-and-sweep broadphase, UniformGravityRule name, contact boundary behavior, and SC mapping against the official NEA. Recorded the revised PhysicsRule/template-base design in D16. Asana M-3 tasks remain incomplete; current-worktree implementation status is below.
+Updated 2 Dec 2026: confirmed M-3's sort-and-sweep broadphase, UniformGravityRule name, contact boundary behavior, SC mapping, and PhysicsRule/RuleConfig design. Asana M-3 tasks remain incomplete; current-worktree implementation status is below.
 Paste this into a new conversation to resume Phase 1 or move on to Phase 2.
 
 ```
@@ -42,6 +42,9 @@ Decisions confirmed 23 Sep 2026:
        traversal, detection, calculation, and force application. PairwiseRule is for interactions satisfying that
        symmetry, not every possible pairwise law. A rule with another application pattern may implement PhysicsRule
        directly; the universal interface must not impose body iteration or a pairwise algorithm.
+  D17 (2 Dec 2026) PhysicsRule instances and their template bases do not own enabled/toggle state. RuleConfig
+       records whether a configured rule is enabled; the rules execution owner runs only enabled configurations.
+       Disabling a rule is selection/configuration behavior, not a rule-class responsibility.
 
 Classes:
   Vector2D                                                    [S-1] [implemented M-1]
@@ -116,7 +119,8 @@ Classes:
 
   RuleConfig                                                  [S-6/S-7]
     Responsibility: Serialisable record of an active rule and its parameters.
-    Fields:         not yet designed (a "valid rule type identifier" is required per 2.5)
+    Fields:         enabled state and rule parameters; full schema not yet designed (a "valid rule type identifier"
+                    is required per 2.5)
     Depends on:     none
 
   World                                                       [S-6]
@@ -184,10 +188,8 @@ Open questions (not decided; flagged for Robert):
       TimeController.pause/setScale. Which class owns each responsibility?
   Q2  With dt fixed (D5), what does setTimeScale change: the number of step() calls per frame, or the timer
       interval? Analysis F5 still says the multiplier "affects dt".
-  Q3  Rule enabled state (TASK-26): the NEA requires a disabled rule to reject application, but D16 keeps
-      detect() out of PhysicsRule and the interface has no fields. Does enabled state live in each implementation,
-      in RuleConfig, or does toggling off mean removing the rule from World.rules? Where should template-based
-      detection enforce that state?
+  Q3  RESOLVED by D17 (2 Dec 2026): RuleConfig owns enabled state; the rules execution owner skips disabled
+      configurations. PhysicsRule and its optional template bases have no toggle state.
   Q4  initState is on World (2.5), but Environment also has state and setInitialState(). Where does the
       single source of the reset target live?
   Q5  Can the uniform and Newtonian gravity rules both be active at once?
@@ -223,6 +225,8 @@ Implementation/design drift after M-2:
 PhysicsRule design follow-up (2 Dec 2026):
 - D16 replaces the old assumption that the interface owns detect, calculate, and a default per-body apply loop. The interface now owns only state-level application; BasicRule and PairwiseRule are reusable implementation templates, not requirements for every rule.
 - The current worktree names the pairwise implementation NewtonianGravityRule (the earlier design and NEA task call it GravityRule); it uses PairwiseRule. UniformGravityRule uses BasicRule. Both template bases currently return null from their default calculate methods; require concrete implementations to provide calculations before treating the templates as safe for extension.
+- Focused tests now cover the interface's custom state-level apply contract (`PhysicsRuleTest`), single-body detection and force dispatch (`BasicRuleTest`), and unordered pair traversal, detection, and equal-and-opposite force dispatch (`PairwiseRuleTest`). The three-class targeted test run passed; these tests do not test concrete gravity calculations or RuleConfig enablement.
+- By D17, TASK-26/27 concern RuleConfig/execution-owner selection only: enabled configurations run, disabled configurations are skipped. Do not add toggle state to PhysicsRule or BasicRule/PairwiseRule.
 - These are worktree observations, not evidence that the related Asana tasks are complete. The current hierarchy passes `mvnw.cmd test` (48 tests); Maven reports a JaCoCo execution-data/class mismatch warning, so the coverage report is not reliable for this run.
 
 M-3 implementation status (2 Dec 2026):

@@ -11,6 +11,7 @@ Changes in v4:
 - Recorded the M-2 integration and immutable-shape design drift in the design state; marked M-2 model/shape classes implemented.
 - Added retrospective local TASK-173 for the PhysicsRule contract/template split; it is not synced to Asana.
 - Reconciled M-3 scope, success-criteria mapping, decisions, open design gates, and live Asana notes against the official NEA on 2 Dec 2026.
+- Recorded the PhysicsRule interface/template tests and clarified that RuleConfig, not PhysicsRule instances, controls whether configured rules run.
 Source:     Requirements and design: docs/Final and current NEA docs/CompSci-NEA-RO-current.docx.
             Task IDs and live completion state: Asana. Robert's recorded decisions clarify design points
             that the NEA does not settle.
@@ -84,9 +85,9 @@ M-2: Body                                 due 4 Oct · branch m2/body
 
 M-3: PhysicsRule + CollisionDetector      due 6 Oct · branch m3/rules-and-detection
   TASK-24  [x]  feat  PhysicsRule.apply(SimulationState); optional BasicRule/PairwiseRule templates (D1, D16)   asana_gid: 1216804297367528
-  TASK-25  [ ]  test  Eligibility detection in the applicable rule template [SC 4.3]           asana_gid: 1216804411783087
-  TASK-26  [ ]  feat  PhysicsRule toggle (enabled flag) [SC 4.1]  – see design Q3   asana_gid: 1216804508027377
-  TASK-27  [ ]  test  PhysicsRule toggle [SC 4.1]                     asana_gid: 1216804297705488
+  TASK-25  [x]  test  PhysicsRule interface + BasicRule/PairwiseRule template application and detection (PhysicsRuleTest, BasicRuleTest, PairwiseRuleTest) [SC 4.3]  asana_gid: 1216804411783087
+  TASK-26  [ ]  feat  RuleConfig enabled flag controls whether a configured PhysicsRule runs [SC 4.1]  asana_gid: 1216804508027377
+  TASK-27  [ ]  test  RuleConfig: enabled rules run; disabled rules do not [SC 4.1]  asana_gid: 1216804297705488
   TASK-28  [ ]  feat  Concrete rule parameter setters [SC 4.2]        asana_gid: 1216804411568679
   TASK-29  [ ]  test  PhysicsRule parameter change [SC 4.2]           asana_gid: 1216804394741993
   TASK-30  [ ]  feat  NewtonianGravityRule uses PairwiseRule (BIG_G)  asana_gid: 1216804395219844
@@ -109,7 +110,9 @@ M-3: PhysicsRule + CollisionDetector      due 6 Oct · branch m3/rules-and-detec
   M-3 coverage reconciled to the NEA:
     SC 2.2 / T-05: with 20 dispersed bodies, log broadphase candidates and narrowphase calls; calls < 190.
     SC 3.4: circle/polygon (different-shape) contact normal within 0.01 rad.
-    SC 4.1–4.4 and 4.6 are exercised by the rule toggle, parameter, eligibility, and force tests above.
+    TASK-25's completed local interface/template suite verifies state-level application, body/pair detection,
+    and force dispatch. RuleConfig enablement and concrete-rule tests remain tracked by TASK-27, TASK-29,
+    TASK-31, TASK-33/34, TASK-36/37, and TASK-148.
     SC 4.5's World.step extensibility proof remains TASK-76 in M-6, when World exists; M-3 provides
     the PhysicsRule contract but does not close that criterion by itself. SC 2.3 / CCD remains M-5
     (TASK-54/55), not part of this milestone.
@@ -118,13 +121,19 @@ M-3: PhysicsRule + CollisionDetector      due 6 Oct · branch m3/rules-and-detec
     is described for circles, while SC 3.4 requires different-shape normals; TASK-43 covers that gap.
   Rule design update (2 Dec 2026): PhysicsRule is a state-level apply(SimulationState) contract.
     BasicRule and PairwiseRule are optional abstract templates for single-body and equal-and-opposite pairwise rules;
-    custom patterns implement PhysicsRule directly. Keep each TASK status unchanged until its implementation
-    and tests are verified. The current worktree has null-returning calculate() defaults in both templates;
+    custom patterns implement PhysicsRule directly. The interface and templates have focused tests in
+    PhysicsRuleTest, BasicRuleTest, and PairwiseRuleTest: custom state-level application; single-body
+    detection and force dispatch; unordered pair traversal, detection, and equal-and-opposite force dispatch.
+    These tests pass locally; TASK-24 and TASK-25 are marked complete in Asana and this backlog. Keep other TASK
+    statuses unchanged until their implementation and tests are verified. The current worktree has null-returning calculate() defaults in both templates;
     make concrete calculations mandatory before relying on them. UniformGravityRule and NewtonianGravityRule
     currently extend BasicRule and PairwiseRule respectively (local retrospective TASK-173).
-  Design gates before implementation: decide where enabled state lives (the NEA requires toggle behavior
-    but lists no PhysicsRule fields), confirm calculate() visibility on the optional template bases, and decide
-    whether both gravity rules may be active. Do not infer these choices from the interface.
+  Enablement decision: a PhysicsRule has no enabled flag or toggle behavior of its own. RuleConfig holds
+    whether a configured rule is enabled; the rules execution owner applies only enabled configurations.
+    TASK-26/27 cover implementing and testing this selection. The RuleConfig design still needs its fields
+    formalized under TASK-44/45; do not add enablement to PhysicsRule or its template bases.
+  Remaining design gates: confirm calculate() visibility on the optional template bases and decide whether
+    both gravity rules may be active.
 
 M-4: SimulationState + RewindBuffer       due 7 Oct · branch m4/state-and-buffer
   TASK-44 [ ]  feat  SimulationState()                               asana_gid: 1216804412375261

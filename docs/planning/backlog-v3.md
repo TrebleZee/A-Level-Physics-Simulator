@@ -2,12 +2,17 @@
 
 ```
 === PROJECT BACKLOG (v3) ===
-Generated:  2026-11-30
+Generated:  2026-12-01
 Supersedes: backlog-v2.md
 Changes in v3:
 - Marked M-1 TASK-13–16 complete from git trailers Closes: TASK 13..16 (ef96e43..ee00d67).
 - Recorded M-1 Vector2DTest evidence: 13 tests pass; Vector2D JaCoCo 100% line/branch.
-- Asana not synced in this run (connector unavailable); git/backlog used for M-1 completion.
+- Synced M-2 with Asana on 1 Dec 2026: verified Body tasks and added completed shape tasks TASK-163–167; reopened the M-2 parent for PR-readiness follow-ups.
+- Added M-2 shape contract, circle, square, and test tasks (TASK-163–167) as Asana subtasks; GIDs are recorded below.
+- Recorded the fixed base timestep as 1/60 s and clarified D13 to use exact constant-acceleration position integration.
+- Expanded BodyTest to 13 passing cases, including the 1-second/1% check; added evidence drafts and completed Body test tasks TASK-19, TASK-21, TASK-22, and TASK-113.
+- Added M-2 PR-readiness tasks TASK-168–172; Robert confirmed the current M-2 backlog update belongs in the eventual PR.
+- Recorded TASK-23's setRadius/setShape mismatch as implementation/design drift because CircleShape and SquareShape are immutable.
 Source:     Reconstructed from the Asana FyzzBox Dev section (the canonical task list: no earlier backlog file
             was found in the repo or the CompSci folder), reconciled against CompSci-NEA-RO-current.docx
             and the 23 Sep decisions.
@@ -15,8 +20,9 @@ Status:     Completion for M-0 taken from prior Asana sync; M-1 TASK-13–16 com
             (Asana not re-checked 30 Nov 2026). TASK-01–12, TASK-149–162, TASK-13–16 are complete.
             Where scaffold code already exists (TimeController pause/scale), the
             task stays [ ] until it is verified by its test.
-asana_gid:  One gid per task; TASK-151–160 were added to Asana on 26 Nov 2026. Asana holds a duplicate of
+asana_gid:  One gid per synced task; TASK-151–160 were added to Asana on 26 Nov 2026. Asana holds a duplicate of
             every M-0 to M-3 subtask; see "Asana cleanup" below.
+            M-2 TASK-163–172 are synced as subtasks of the reopened M-2 milestone in Asana.
 Key:        ~~struck~~ = superseded; (NEW) = added in v1 from a 23 Sep decision; (CHANGED) = renamed or re-scoped.
 
 M-0: App Scaffolding                      due 30 Sep · branch m0/app-scaffolding
@@ -58,15 +64,25 @@ M-1: Vector2D                             due 3 Oct · branch m1/vector2d
   TASK-16  [x]  test  Vector2D (all methods; D-01..D-04)              asana_gid: 1216804395037023
 
 M-2: Body                                 due 4 Oct · branch m2/body
-  TASK-17  [ ]  feat  Body() – mass > 0 validation                    asana_gid: 1216804394850959
-  TASK-18  [ ]  feat  Body.applyForce() [SC 3.4]                      asana_gid: 1216804297262643
-  TASK-19  [ ]  test  Body.applyForce() [SC 3.4]                      asana_gid: 1216804394758950
-  TASK-20  [ ]  feat  Body.update() [SC 1.2, 3.3]                     asana_gid: 1216804297527982
-  TASK-21  [ ]  test  Body.update() – F=ma integration [SC 1.2, 3.3]  asana_gid: 1216804239942413
-  TASK-22  [ ]  test  Body.update() – accumulator reset [SC 3.4]      asana_gid: 1216804508026837
-  TASK-23  [ ]  feat  Body getters + setters                          asana_gid: 1216804297260290
-  TASK-112 [ ]  feat  Body.acceleration field [SC 7.5]                asana_gid: 1216833478723465
-  TASK-113 [ ]  test  Body.acceleration field [SC 7.5]                asana_gid: 1216833478957344
+  TASK-17  [x]  feat  Body() – mass > 0 validation                    asana_gid: 1216804394850959
+  TASK-18  [x]  feat  Body.applyForce() [SC 3.4]                      asana_gid: 1216804297262643
+  TASK-19  [x]  test  Body.applyForce() [SC 3.4]                      asana_gid: 1216804394758950
+  TASK-20  [x]  feat  Body.update() [SC 1.2, 3.3] (D13 – position-first constant-acceleration integration)  asana_gid: 1216804297527982
+  TASK-21  [x]  test  Body.update() – F=ma integration [SC 1.2, 3.3]  asana_gid: 1216804239942413
+  TASK-22  [x]  test  Body.update() – accumulator reset [SC 3.4]      asana_gid: 1216804508026837
+  TASK-23  [x]  feat  Body getters + setters                          asana_gid: 1216804297260290
+  TASK-112 [x]  feat  Body.acceleration field [SC 7.5]                asana_gid: 1216833478723465
+  TASK-113 [x]  test  Body.acceleration field [SC 7.5]                asana_gid: 1216833478957344
+  TASK-163 [x]  feat  Shape geometry contract (shape type, area, half-extents)  asana_gid: 1221064232427724
+  TASK-164 [x]  feat  CircleShape – positive finite radius and geometry        asana_gid: 1221047679306204
+  TASK-165 [x]  test  CircleShape – validation, area, type, and half-extents   asana_gid: 1221047789716164
+  TASK-166 [x]  feat  SquareShape – positive finite side length and geometry   asana_gid: 1221047715142142
+  TASK-167 [x]  test  SquareShape – validation, area, type, and half-extents   asana_gid: 1221047568977695
+  TASK-168 [x]  chore Agree and record M-2 fixed timestep for TASK-21             asana_gid: 1221048068796167
+  TASK-169 [x]  test  One-second F=ma integration within 1% [SC 1.2, 3.3]        asana_gid: 1221048069202485
+  TASK-170 [x]  docs  Update TASK-21 NEA evidence with quantitative result        asana_gid: 1221048162201979
+  TASK-171 [x]  chore Record TASK-23 setRadius/setShape design drift              asana_gid: 1221048162598836
+  TASK-172 [x]  chore Finalize M-2 PR scope and validation                        asana_gid: 1221048162598673
 
 M-3: PhysicsRule + CollisionDetector      due 6 Oct · branch m3/rules-and-detection
   TASK-24  [ ]  feat  PhysicsRule (interface) (CHANGED – was "abstract class"; D1)   asana_gid: 1216804297367528
@@ -214,7 +230,7 @@ Unplanned success criteria (see design Q7):
                 TASK-151–160 are planned under M-0 (design D12).
 
 Untagged tasks (no SC applies; foundation/infrastructure):
-  TASK-13–17, 23, 24, 30, 35, 40, 42, 44, 47, 56–59, 79, 80, 83, 84, 86, 111, 149, 150
+  TASK-13–17, 23, 24, 30, 35, 40, 42, 44, 47, 56–59, 79, 80, 83, 84, 86, 111, 149, 150, 168, 170–172
 
 Asana cleanup (not yet actioned, needs your OK: deleting is permanent):
   43 duplicate subtasks under M-0 (12), M-1 (4), M-2 (7) and M-3 (20). Keep the gid listed above and delete the twin:

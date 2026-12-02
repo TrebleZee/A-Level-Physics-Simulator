@@ -1,5 +1,6 @@
 # FyzzBox – nea-planner Design State
-Reconciled 23 Sep 2026; follow-up decisions recorded 19 Nov 2026; M-0 implementation drift recorded 28 Nov 2026; M-1 implementation drift recorded 30 Nov 2026. Sources, highest authority first: CompSci-NEA-RO-current.docx (last saved 23 Sep), Robert's decisions, UML (Diagram 6), project memory, Asana, code.
+Reconciled 23 Sep 2026; follow-up decisions recorded 19 Nov 2026; M-0 implementation drift recorded 28 Nov 2026; M-1 implementation drift recorded 30 Nov 2026; M-2 implementation status and drift recorded 1 Dec 2026. Sources, highest authority first: CompSci-NEA-RO-current.docx (last saved 23 Sep), Robert's decisions, UML (Diagram 6), project memory, Asana, code.
+Updated 1 Dec 2026: marked Body and the M-2 shape types implemented; retained the recorded D13 and Body shape-setter drift.
 Paste this into a new conversation to resume Phase 1 or move on to Phase 2.
 
 ```
@@ -12,7 +13,8 @@ Decisions confirmed 23 Sep 2026:
       gravity (GravityRule, BIG_G). ElectricFieldRule and DragRule are also rules; the "ThirdRule" question is closed
       (DragRule).
   D4  The success criteria table ends at SC 10.7. There is no SC 11.x.
-  D5  (earlier) dt is a fixed engine constant, World.DISCRETE_TIME_STEP, decoupled from playback speed.
+  D5  (earlier; numeric value confirmed 1 Dec 2026) dt is a fixed engine constant, World.DISCRETE_TIME_STEP = 1/60 s,
+      decoupled from playback speed.
   D6  (earlier) World holds initState (the reset target and what gets serialised to JSON) and a live state.
   D7  (earlier) EnvSettings can only be edited while stopped, and only takes effect on Reset.
   D8  (earlier) Dragging a body while paused writes directly to initState.entities.
@@ -27,6 +29,9 @@ Decisions confirmed 23 Sep 2026:
        Settings is available from the Main Menu and simulation and is a modal window owned by the invoking view.
        Implement only persistent app-level Dark/Light theme and Show Tooltips preferences, with apply/save/cancel
        behaviour. Autosave, simulation/environment settings, and simulation display toggles are out of scope.
+  D13 (30 Nov; clarified 1 Dec 2026) M-2 integration calculates acceleration from force/mass, updates position by
+       v*dt + 0.5*a*dt^2, then updates velocity by a*dt. This position-first formula is exact for constant
+       acceleration over a tick and differs from the velocity-first legacy Particle integration order.
 
 Classes:
   Vector2D                                                    [S-1] [implemented M-1]
@@ -35,18 +40,19 @@ Classes:
     Methods:        Vector2D(x, y) · add(v) · subtract(v) · scale(s) · magnitude() · normalise() · dot(v)
     Depends on:     none
 
-  Body                                                        [S-2]
+  Body                                                        [S-2] [implemented M-2]
     Responsibility: Holds one physical entity's state; integrates F=ma once per tick.
     Fields:         position, velocity, force (accumulator), acceleration*, mass (>0), shape: Shape
                     (* required by SC 7.5 and Asana TASK-112, but missing from the 2.5 Body table)
-    Methods:        Body() [SC 3.4 validation] · applyForce(f) [SC 3.4] · update(dt) [SC 1.2, 3.3]
+    Methods:        Body() [SC 3.4 validation] · applyForce(f) [SC 3.4] · update(dt) [SC 1.2, 3.3; D13]
                     · getPosition() · getShape() · getters/setters
     Depends on:     Vector2D, Shape
 
-  Shape (interface)                                           [S-2]
+  Shape (interface)                                           [S-2] [implemented M-2]
     Responsibility: Geometry for broadphase bounds and narrowphase tests (CircleShape first).
-    Fields/Methods: not yet designed (Shape.ShapeType is referenced by DragRule.SHAPE_TO_CD)
-    Depends on:     Vector2D
+    Fields/Methods: ShapeType · getShapeType() · getArea() · getHalfWidth() · getHalfHeight(); CircleShape(radius) [implemented M-2];
+                    SquareShape(sideLength) [implemented M-2]
+    Depends on:     none (Body owns world position)
 
   PhysicsRule (interface)                                     [S-3]
     Responsibility: Contract for one force law.
@@ -180,3 +186,9 @@ Implementation drift after M-1:
 - normalise spelling | src/main/java/fyzzbox/physicsapp/model/core/Vector2D.java@ee00d67 | design state lists normalise() | code method is normalize()
 - Extra vector ops | src/main/java/fyzzbox/physicsapp/model/core/Vector2D.java@ee00d67 | methods list ends at dot(v) | code also has negate(), cross(), and static zero()
 - Proposed class-entry edit (needs Robert decision before applying): add zero()/negate()/cross() and/or rename normalise→normalize in the Vector2D Methods line.
+
+Implementation/design shift after M-1:
+- Position-first integration | src/main/java/fyzzbox/physicsapp/model/core/rigidbodies/Body.java | the legacy Particle prototype and initial D13 wording used explicit Euler | clarified 1 Dec 2026: position uses v*dt + 0.5*a*dt^2 before velocity is updated, making the tick exact for constant acceleration.
+
+Implementation/design drift after M-2:
+- Body shape setter | `Body.setShape()` / Asana TASK-23 | TASK-23 originally listed `setRadius`; the implemented API stores a `Shape` reference and exposes `setShape()` | `CircleShape` and `SquareShape` are immutable, so changing dimensions means replacing the shape object rather than mutating its radius. This is an intentional API/design drift, not a missing `setRadius()` method.

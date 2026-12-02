@@ -83,7 +83,7 @@ M-2: Body                                 due 4 Oct · branch m2/body
   TASK-172 [x]  chore Finalize M-2 PR scope and validation                        asana_gid: 1221048162598673
 
 M-3: PhysicsRule + CollisionDetector      due 6 Oct · branch m3/rules-and-detection
-  TASK-24  [ ]  feat  PhysicsRule.apply(SimulationState); optional BasicRule/PairwiseRule templates (D1, D16)   asana_gid: 1216804297367528
+  TASK-24  [x]  feat  PhysicsRule.apply(SimulationState); optional BasicRule/PairwiseRule templates (D1, D16)   asana_gid: 1216804297367528
   TASK-25  [ ]  test  Eligibility detection in the applicable rule template [SC 4.3]           asana_gid: 1216804411783087
   TASK-26  [ ]  feat  PhysicsRule toggle (enabled flag) [SC 4.1]  – see design Q3   asana_gid: 1216804508027377
   TASK-27  [ ]  test  PhysicsRule toggle [SC 4.1]                     asana_gid: 1216804297705488

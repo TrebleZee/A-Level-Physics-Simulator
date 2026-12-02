@@ -3,20 +3,21 @@
 ```
 === PROJECT BACKLOG (v4) ===
 Generated:  2026-12-01
+Reconciled: 2026-12-02 against the official NEA and live Asana M-3 tasks.
 Supersedes: backlog-v3.md
 Changes in v4:
 - Prepared the M-2 milestone handoff with the M-2 development-log draft and current implementation evidence.
 - Preserved M-2 task statuses and Asana GIDs from v3; Robert confirmed all M-2 Asana tasks are complete on 1 Dec 2026. A separate live Asana task read was unavailable during this handoff.
 - Recorded the M-2 integration and immutable-shape design drift in the design state; marked M-2 model/shape classes implemented.
 - Added no fix tasks: the five-commit M-2 range contains no `fix(...)` commit.
-Source:     Reconstructed from the Asana FyzzBox Dev section (the canonical task list: no earlier backlog file
-            was found in the repo or the CompSci folder), reconciled against CompSci-NEA-RO-current.docx
-            and the 23 Sep decisions.
-Status:     Completion for M-0 taken from prior Asana sync; M-1 TASK-13–16 complete from git evidence
-            (Asana not re-checked 30 Nov 2026). TASK-01–12, TASK-149–162, TASK-13–16 are complete.
-            M-2 tasks remain marked complete from v3 based on Robert's confirmation; no independent Asana task
-            retrieval was available in this PR handoff. Where scaffold code already exists (TimeController
-            pause/scale), the task stays [ ] until it is verified by its test.
+- Reconciled M-3 scope, success-criteria mapping, decisions, open design gates, and live Asana notes against the official NEA on 2 Dec 2026.
+Source:     Requirements and design: docs/Final and current NEA docs/CompSci-NEA-RO-current.docx.
+            Task IDs and live completion state: Asana. Robert's recorded decisions clarify design points
+            that the NEA does not settle.
+Status:     Previous M-0/M-1/M-2 evidence is retained from v3/v4. Live Asana checked 2 Dec 2026:
+            the M-3 parent and all linked M-3 tasks are incomplete. Code inspection confirms M-3
+            remains scaffold-only: no concrete rules, implemented detector/contact data, or M-3 tests.
+            Existing signatures/stubs do not count as completed tasks.
 asana_gid:  One gid per synced task; TASK-151–160 were added to Asana on 26 Nov 2026. Asana holds a duplicate of
             every M-0 to M-3 subtask; see "Asana cleanup" below.
             M-2 TASK-163–172 are synced as subtasks of the reopened M-2 milestone in Asana.
@@ -86,24 +87,38 @@ M-3: PhysicsRule + CollisionDetector      due 6 Oct · branch m3/rules-and-detec
   TASK-25  [ ]  test  PhysicsRule default detect() [SC 4.3]           asana_gid: 1216804411783087
   TASK-26  [ ]  feat  PhysicsRule toggle (enabled flag) [SC 4.1]  – see design Q3   asana_gid: 1216804508027377
   TASK-27  [ ]  test  PhysicsRule toggle [SC 4.1]                     asana_gid: 1216804297705488
-  TASK-28  [ ]  feat  PhysicsRule parameter setters [SC 4.2]          asana_gid: 1216804411568679
+  TASK-28  [ ]  feat  Concrete rule parameter setters [SC 4.2]        asana_gid: 1216804411568679
   TASK-29  [ ]  test  PhysicsRule parameter change [SC 4.2]           asana_gid: 1216804394741993
   TASK-30  [ ]  feat  GravityRule implements PhysicsRule (Newtonian, BIG_G) (CHANGED wording)  asana_gid: 1216804395219844
   TASK-31  [ ]  test  GravityRule [SC 4.6]                            asana_gid: 1216804297128898
-  TASK-147 [ ]  feat  <UniformGravityRule> implements PhysicsRule [SC 4.2, 4.3] (NEW – D3; name TBD)  asana_gid: 1218803690950180
-  TASK-148 [ ]  test  <UniformGravityRule> – F = m·g on every body [SC 4.3] (NEW – D3)              asana_gid: 1218803816437245
+  TASK-147 [ ]  feat  UniformGravityRule implements PhysicsRule; uses EnvSettings.surfaceGravity [SC 4.2, 4.3]  asana_gid: 1218803690950180
+  TASK-148 [ ]  test  UniformGravityRule – F = m*g on every body [SC 4.3]                            asana_gid: 1218803816437245
   TASK-32  [ ]  feat  ElectricFieldRule implements PhysicsRule [SC 4.4]    asana_gid: 1216804297469697
   TASK-33  [ ]  test  ElectricFieldRule detect() override [SC 4.4]    asana_gid: 1216804297677995
   TASK-34  [ ]  test  ElectricFieldRule calculate() [SC 4.6]          asana_gid: 1216804395240949
   TASK-35  [ ]  feat  DragRule implements PhysicsRule (CHANGED – was "ThirdRule"; closed by 2.5)  asana_gid: 1216804395319798
   TASK-36  [ ]  test  DragRule [SC 4.6]                               asana_gid: 1216804411784176
   TASK-37  [ ]  test  Rules integration (>= 3 rules) [SC 4.6]         asana_gid: 1216804454842343
-  TASK-38 [ ]  feat  CollisionDetector.detect() broadphase [SC 2.2] – see design Q9   asana_gid: 1216804297258805
+  TASK-38 [ ]  feat  CollisionDetector.detect() broadphase – sort-and-sweep AABB [SC 2.2]             asana_gid: 1216804297258805
   TASK-39 [ ]  test  CollisionDetector broadphase [SC 2.2]           asana_gid: 1216804297129408
   TASK-40 [ ]  feat  CollisionDetector.detect() narrowphase          asana_gid: 1216804297124553
-  TASK-41 [ ]  feat  CollisionDetector.getContactData() [SC 3.5]     asana_gid: 1216804297271435
-  TASK-42 [ ]  test  Narrowphase + getContactData() (incl. exact touch)  asana_gid: 1216804395037121
-  TASK-43 [ ]  test  Polygon contact normal [SC 3.5]                 asana_gid: 1216804394662835
+  TASK-41 [ ]  feat  CollisionDetector.getContactData() [SC 3.4]     asana_gid: 1216804297271435
+  TASK-42 [ ]  test  Narrowphase + getContactData(); exact touch has zero penetration [SC 3.4]  asana_gid: 1216804395037121
+  TASK-43 [ ]  test  Different-shape contact normal [SC 3.4]         asana_gid: 1216804394662835
+  M-3 coverage reconciled to the NEA:
+    SC 2.2 / T-05: with 20 dispersed bodies, log broadphase candidates and narrowphase calls; calls < 190.
+    SC 3.4: circle/polygon (different-shape) contact normal within 0.01 rad.
+    SC 4.1–4.4 and 4.6 are exercised by the rule toggle, parameter, eligibility, and force tests above.
+    SC 4.5's World.step extensibility proof remains TASK-76 in M-6, when World exists; M-3 provides
+    the PhysicsRule contract but does not close that criterion by itself. SC 2.3 / CCD remains M-5
+    (TASK-54/55), not part of this milestone.
+  NEA decisions: broadphase is sort-and-sweep; discrete contacts satisfy distance <= sumRadii +
+    CONTACT_EPSILON, so exact touching produces ContactData with penetration 0. The M-3 NEA algorithm
+    is described for circles, while SC 3.4 requires different-shape normals; TASK-43 covers that gap.
+  Design gates before implementation: decide where enabled state lives (the NEA requires toggle behavior
+    but lists no PhysicsRule fields), confirm calculate() visibility (the prose calls it private while the
+    NEA algorithms name concrete calculate() methods), and decide whether both gravity rules may be active.
+    Do not infer these choices from the interface.
 
 M-4: SimulationState + RewindBuffer       due 7 Oct · branch m4/state-and-buffer
   TASK-44 [ ]  feat  SimulationState()                               asana_gid: 1216804412375261
@@ -227,7 +242,7 @@ Unplanned success criteria (see design Q7):
                 TASK-151–160 are planned under M-0 (design D12).
 
 Untagged tasks (no SC applies; foundation/infrastructure):
-  TASK-13–17, 23, 24, 30, 35, 40, 42, 44, 47, 56–59, 79, 80, 83, 84, 86, 111, 149, 150, 168, 170–172
+  TASK-13–17, 23, 24, 30, 35, 40, 44, 47, 56–59, 79, 80, 83, 84, 86, 111, 149, 150, 168, 170–172
 
 Asana cleanup (not yet actioned, needs your OK: deleting is permanent):
   43 duplicate subtasks under M-0 (12), M-1 (4), M-2 (7) and M-3 (20). Keep the gid listed above and delete the twin:

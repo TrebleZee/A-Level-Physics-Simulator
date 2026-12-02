@@ -1,6 +1,6 @@
 # FyzzBox – nea-planner Design State
-Reconciled 23 Sep 2026; follow-up decisions recorded 19 Nov 2026; M-0 implementation drift recorded 28 Nov 2026; M-1 implementation drift recorded 30 Nov 2026; M-2 implementation status and drift recorded 1 Dec 2026. Sources, highest authority first: CompSci-NEA-RO-current.docx (last saved 23 Sep), Robert's decisions, UML (Diagram 6), project memory, Asana, code.
-Updated 1 Dec 2026: marked Body and the M-2 shape types implemented; retained the recorded D13 and Body shape-setter drift.
+Reconciled 23 Sep 2026; follow-up decisions recorded 19 Nov 2026; M-0 implementation drift recorded 28 Nov 2026; M-1 implementation drift recorded 30 Nov 2026; M-2 implementation status and drift recorded 1 Dec 2026; M-3 requirements and coverage reconciled 2 Dec 2026. Authority: docs/Final and current NEA docs/CompSci-NEA-RO-current.docx for requirements/design; Robert's recorded decisions for clarifications; Asana for live task status; code for implementation evidence.
+Updated 2 Dec 2026: confirmed M-3's sort-and-sweep broadphase, UniformGravityRule name, contact boundary behavior, and SC mapping against the official NEA. M-3 remains unimplemented beyond scaffolds.
 Paste this into a new conversation to resume Phase 1 or move on to Phase 2.
 
 ```
@@ -9,9 +9,9 @@ Paste this into a new conversation to resume Phase 1 or move on to Phase 2.
 Decisions confirmed 23 Sep 2026:
   D1  PhysicsRule is an INTERFACE (not an abstract class). Default detect() will be a Java default method.
   D2  RewindBuffer is pushed every 5 ticks (Analysis F5, SC 5.10). MAXCAPACITY = 180 gives 30 s of rewind at 6 pushes/s.
-  D3  Two gravity rules: a uniform field (uses EnvSettings.surfaceGravity; SC 4.2/4.3) and pairwise Newtonian
-      gravity (GravityRule, BIG_G). ElectricFieldRule and DragRule are also rules; the "ThirdRule" question is closed
-      (DragRule).
+  D3  Two gravity rules: UniformGravityRule uses EnvSettings.surfaceGravity (SC 4.2/4.3), and GravityRule is
+      pairwise Newtonian gravity using BIG_G. ElectricFieldRule and DragRule are also rules; the "ThirdRule"
+      question is closed (DragRule). These names and constants follow the official NEA.
   D4  The success criteria table ends at SC 10.7. There is no SC 11.x.
   D5  (earlier; numeric value confirmed 1 Dec 2026) dt is a fixed engine constant, World.DISCRETE_TIME_STEP = 1/60 s,
       decoupled from playback speed.
@@ -32,6 +32,11 @@ Decisions confirmed 23 Sep 2026:
   D13 (30 Nov; clarified 1 Dec 2026) M-2 integration calculates acceleration from force/mass, updates position by
        v*dt + 0.5*a*dt^2, then updates velocity by a*dt. This position-first formula is exact for constant
        acceleration over a tick and differs from the velocity-first legacy Particle integration order.
+  D14 (2 Dec 2026; official NEA) CollisionDetector broadphase uses sort-and-sweep over AABBs, sorting a copy
+       by minX and retaining exact x/y interval touches as candidates. Average sorting cost is O(n log n);
+       the active-list scan is O(n^2) in the worst case.
+  D15 (2 Dec 2026; official NEA) Discrete narrowphase accepts distance <= sumRadii + CONTACT_EPSILON.
+       Exact touching therefore yields ContactData with zero penetration, not "no collision".
 
 Classes:
   Vector2D                                                    [S-1] [implemented M-1]
@@ -55,24 +60,29 @@ Classes:
     Depends on:     none (Body owns world position)
 
   PhysicsRule (interface)                                     [S-3]
-    Responsibility: Contract for one force law.
+    Responsibility: Contract for one force law; NEA says the interface has no instance fields.
     Methods:        detect(b): boolean [SC 4.3/4.4] · calculate(b): Vector2D · apply(b): void
+                    Default detect accepts all bodies unless the rule is disabled or the body is ineligible.
+                    NEA prose calls calculate private, but names concrete calculate() algorithms; visibility
+                    remains an implementation decision to resolve before finalizing this contract.
     Depends on:     Body, Vector2D
     Implementations:
       GravityRule            – pairwise Newtonian; BIG_G = 6.67E-11
-      <UniformGravityRule>   – NAME TBD; F = m·g using EnvSettings.surfaceGravity [SC 4.2, 4.3]
+      UniformGravityRule     – F = m·g using EnvSettings.surfaceGravity [SC 4.2, 4.3]
       ElectricFieldRule      – ELEMENTARY_CHARGE = 1.6E-19; detect() overridden for charged bodies [SC 4.4]
       DragRule               – SHAPE_TO_CD: Map<Shape.ShapeType, double>; uses EnvSettings.rho
 
   CollisionDetector                                           [S-4]
-    Responsibility: Three-phase detection (broadphase, narrowphase, CCD).
-    Fields:         none designed (2.5 table empty)
-    Methods:        detect(a, b): boolean · getContactData(a, b): ContactData · CCD path (Asana TASK-54)
+    Responsibility: Three-phase detection (broadphase, narrowphase, CCD); stateless.
+    Fields:         CONTACT_EPSILON = 1E-9 · CCD_THRESHOLD = 1.0; no instance fields.
+    Methods:        sort-and-sweep AABB broadphase [SC 2.2] · discrete narrowphase · getContactData()
+                    [SC 3.4] · CCD path [SC 2.3, M-5 TASK-54/55]
     Depends on:     Body, Shape, ContactData
 
   ContactData                                                 [S-4/S-5]
     Responsibility: DTO carrying the contact normal and penetration depth from detector to resolver.
-    Fields:         not yet designed
+    Fields:         bodyA, bodyB (null for a wall), normal, penetration (>= 0), timeOfImpact (0 for discrete
+                    contacts; within [0, dt] for CCD), as specified in the official NEA.
     Depends on:     Vector2D
 
   CollisionResolver                                           [S-5]
@@ -162,16 +172,20 @@ Open questions (not decided; flagged for Robert):
       TimeController.pause/setScale. Which class owns each responsibility?
   Q2  With dt fixed (D5), what does setTimeScale change: the number of step() calls per frame, or the timer
       interval? Analysis F5 still says the multiplier "affects dt".
-  Q3  PhysicsRule's enabled flag (TASK-26): an interface can't hold instance state. Does it live in each
-      implementation, in RuleConfig, or does "toggled off" mean "removed from World.rules"?
+  Q3  PhysicsRule's enabled flag (TASK-26): the NEA requires detect() to return false when toggled off but lists
+      no fields on PhysicsRule. Does enabled state live in each implementation, in RuleConfig, or does toggling
+      off mean removing the rule from World.rules?
   Q4  initState is on World (2.5), but Environment also has state and setInitialState(). Where does the
       single source of the reset target live?
-  Q5  Uniform gravity rule: name, and whether the uniform and Newtonian rules can both be active at once.
+  Q5  Can the uniform and Newtonian gravity rules both be active at once?
   Q7  Feature 10 (tiered interface, SC 10.1–10.7): no class owns the mode state, and there are no backlog tasks.
   Q11 pom/module-info still pull in FXGL, ControlsFX and Ikonli, and the module is named com.rober.physicssim.
       Keep them or drop them? (Needs your say-so under CLAUDE.md.)
   Q12 SimulationState.fromJSON(json): void as an instance method, or a static factory returning a new state?
   Q13 Wall elasticity (Feature 6): a boundary property or a CollisionResolver parameter? (Open in M-8.)
+  Q14 PhysicsRule.calculate() visibility: the NEA prose calls calculate private, but its algorithm section names
+      concrete calculate() methods and the existing design contract lists it on PhysicsRule. Confirm the intended
+      contract before TASK-24 is finalized.
 
 === END DESIGN STATE ===
 ```
@@ -192,3 +206,8 @@ Implementation/design shift after M-1:
 
 Implementation/design drift after M-2:
 - Body shape setter | `Body.setShape()` / Asana TASK-23 | TASK-23 originally listed `setRadius`; the implemented API stores a `Shape` reference and exposes `setShape()` | `CircleShape` and `SquareShape` are immutable, so changing dimensions means replacing the shape object rather than mutating its radius. This is an intentional API/design drift, not a missing `setRadius()` method.
+
+M-3 implementation status (2 Dec 2026):
+- Asana M-3 parent and all linked children are incomplete. `PhysicsRule` is currently a three-method interface without a default `detect()`; there are no concrete rule implementations. `CollisionDetector` is still a false/null stub, `ContactData` is empty, and there are no M-3 tests. These are scaffolds, not partial completion.
+- M-3 covers SC 2.2, SC 3.4, and rule behavior in SC 4.1–4.4/4.6. SC 4.5's no-World-change extensibility proof remains TASK-76 in M-6; SC 2.3 CCD remains M-5. The official NEA test for SC 2.2 uses 20 dispersed bodies and requires fewer than 190 narrowphase calls; SC 3.4 requires a circle/polygon contact normal within 0.01 rad.
+- The NEA's discrete contact condition includes exact touching (`distance <= sumRadii + CONTACT_EPSILON`), producing zero penetration. Its M-3 broadphase is the chosen sort-and-sweep AABB algorithm. The detailed narrowphase pseudocode is circle-based even though SC 3.4 requires different-shape normals; TASK-43 records that coverage.

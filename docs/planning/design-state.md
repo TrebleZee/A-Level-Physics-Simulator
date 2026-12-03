@@ -24,11 +24,13 @@ Decisions confirmed 23 Sep 2026:
        force values use Vector2D, matching the current NEA class table.
   D11 (19 Nov) Defer adding ScenarioController until that feature is designed; keep the existing
        ScenarioListController in the controller package.
-  D12 (26 Nov) Resolve Q8: M-0 covers Start <-> Main Menu -> New Simulation / Saved Scenarios / Settings;
+  D12 (26 Nov; rule-setting scope clarified 3 Dec) Resolve Q8: M-0 covers Start <-> Main Menu -> New Simulation / Saved Scenarios / Settings;
        Saved Scenarios returns to Main Menu or opens the simulation, and the simulation returns to Main Menu.
        Settings is available from the Main Menu and simulation and is a modal window owned by the invoking view.
-       Implement only persistent app-level Dark/Light theme and Show Tooltips preferences, with apply/save/cancel
-       behaviour. Autosave, simulation/environment settings, and simulation display toggles are out of scope.
+       App-level Dark/Light theme and Show Tooltips preferences retain apply/save/cancel behaviour. Scenario rule
+       settings are editable only in the Settings window opened by New Simulation; after creation, those rule
+       settings are displayed as locked. Autosave, other environment settings, and simulation display toggles are
+       out of scope.
   D13 (30 Nov; clarified 1 Dec 2026) M-2 integration calculates acceleration from force/mass, updates position by
        v*dt + 0.5*a*dt^2, then updates velocity by a*dt. This position-first formula is exact for constant
        acceleration over a tick and differs from the velocity-first legacy Particle integration order.
@@ -45,6 +47,9 @@ Decisions confirmed 23 Sep 2026:
   D17 (2 Dec 2026) PhysicsRule instances and their template bases do not own enabled/toggle state. RuleConfig
        records whether a configured rule is enabled; the rules execution owner runs only enabled configurations.
        Disabling a rule is selection/configuration behavior, not a rule-class responsibility.
+  D18 (3 Dec 2026) RuleConfig identifies a supported rule type and its parameters. During scenario initialization,
+       EnvironmentController creates instances for enabled configurations and installs them on World; scenario
+       rule settings can only be edited while creating a new scenario.
 
 Classes:
   Vector2D                                                    [S-1] [implemented M-1]
@@ -75,7 +80,7 @@ Classes:
       NewtonianGravityRule   – uses PairwiseRule; BIG_G = 6.67430E-11
       UniformGravityRule     – per-body F = m·g using surface gravity [SC 4.2, 4.3]
       ElectricFieldRule      – ELEMENTARY_CHARGE = 1.6E-19; detect() overridden for charged bodies [SC 4.4]
-      DragRule               – SHAPE_TO_CD: Map<Shape.ShapeType, double>; uses EnvSettings.rho
+      DragRule               – SHAPE_TO_CD: Map<Shape.ShapeType, double>; configured with RuleConfig.airDensity
 
   BasicRule (abstract template)                              [D16]
     Responsibility: Reusable single-body iteration, eligibility detection, calculation, and force application.
@@ -118,10 +123,10 @@ Classes:
     Depends on:     none
 
   RuleConfig                                                  [S-6/S-7]
-    Responsibility: Serialisable record of an active rule and its parameters.
-    Fields:         enabled state and rule parameters; full schema not yet designed (a "valid rule type identifier"
-                    is required per 2.5)
-    Depends on:     none
+    Responsibility: Scenario rule selection, enabled state, and rule-specific parameters.
+    Fields:         type (UNIFORM_GRAVITY, NEWTONIAN_GRAVITY, DRAG), enabled, parameters
+    Methods:        createRule() · get/setParameter(name, value) · setEnabled(value)
+    Depends on:     PhysicsRule implementations
 
   World                                                       [S-6]
     Responsibility: Orchestrates one tick: rules -> integrate -> detect -> resolve -> buffer push (every 5th tick).
@@ -171,7 +176,7 @@ Classes:
     Depends on:     Environment
 
   EnvironmentController                                       [S-9]
-    Methods:        updateForce(key, val) [SC 6.3, 6.6] · updateSettings(key, val) [SC 6.4]
+    Methods:        initializeSimulationState(state) · updateForce(key, val) [SC 6.3, 6.6] · updateSettings(key, val) [SC 6.4]
     Depends on:     Environment
 
   SettingsWindowController                                    [S-9]

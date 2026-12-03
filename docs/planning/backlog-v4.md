@@ -10,6 +10,7 @@ Changes in v4:
 - Preserved M-2 task statuses and Asana GIDs from v3; Robert confirmed all M-2 Asana tasks are complete on 1 Dec 2026. A separate live Asana task read was unavailable during this handoff.
 - Recorded the M-2 integration and immutable-shape design drift in the design state; marked M-2 model/shape classes implemented.
 - Added retrospective local TASK-173 for the PhysicsRule contract/template split; it is not synced to Asana.
+- Added local retrospective TASK-174 for the SquareShape average cross-sectional-area fix; it is not synced to Asana.
 - Reconciled M-3 scope, success-criteria mapping, decisions, open design gates, and live Asana notes against the official NEA on 2 Dec 2026.
 - Recorded the PhysicsRule interface/template tests and clarified that RuleConfig, not PhysicsRule instances, controls whether configured rules run.
 Source:     Requirements and design: docs/Final and current NEA docs/CompSci-NEA-RO-current.docx.
@@ -107,6 +108,7 @@ M-3: PhysicsRule + CollisionDetector      due 6 Oct · branch m3/rules-and-detec
   TASK-42 [ ]  test  Narrowphase + getContactData(); exact touch has zero penetration [SC 3.4]  asana_gid: 1216804395037121
   TASK-43 [ ]  test  Different-shape contact normal [SC 3.4]         asana_gid: 1216804394662835
   TASK-173 [x]  fix   PhysicsRule contract: separate interface from BasicRule and PairwiseRule templates (retrospective local record; not synced to Asana)
+  TASK-174 [x]  fix   SquareShape.getArea(): use cube average cross-sectional area; fixes failing TASK-167 (local retrospective record; not synced to Asana)
   M-3 coverage reconciled to the NEA:
     SC 2.2 / T-05: with 20 dispersed bodies, log broadphase candidates and narrowphase calls; calls < 190.
     SC 3.4: circle/polygon (different-shape) contact normal within 0.01 rad.
@@ -251,6 +253,7 @@ M-9: Controllers + Info Panel             due 30 Oct · branch m9/controllers
 Fix placeholders: add reactively when a test task fails (nea-planner rule), e.g.
   TASK-nn  [ ]  fix  Class.method() – fix for failing TASK-mm
 TASK-173 is a user-requested retrospective record of an implemented design fix; no prior failing test is claimed.
+TASK-174 records the SquareShape area regression exposed by TASK-167's stale expected value.
 
 Unplanned success criteria (see design Q7):
   SC 10.1–10.7  Tiered interface (guided/advanced mode): no owning class, no tasks.

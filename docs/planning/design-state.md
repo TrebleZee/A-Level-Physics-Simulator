@@ -1,6 +1,6 @@
 # FyzzBox – nea-planner Design State
-Reconciled 23 Sep 2026; follow-up decisions recorded 19 Nov 2026; M-0 implementation drift recorded 28 Nov 2026; M-1 implementation drift recorded 30 Nov 2026; M-2 implementation status and drift recorded 1 Dec 2026; M-3 requirements and coverage reconciled 2 Dec 2026. Authority: docs/Final and current NEA docs/CompSci-NEA-RO-current.docx for requirements/design; Robert's recorded decisions for clarifications; Asana for live task status; code for implementation evidence.
-Updated 2 Dec 2026: confirmed M-3's sort-and-sweep broadphase, UniformGravityRule name, contact boundary behavior, SC mapping, and PhysicsRule/RuleConfig design. Asana M-3 tasks remain incomplete; current-worktree implementation status is below.
+Reconciled 23 Sep 2026; follow-up decisions recorded 19 Nov 2026; M-0 implementation drift recorded 28 Nov 2026; M-1 implementation drift recorded 30 Nov 2026; M-2 implementation status and drift recorded 1 Dec 2026; M-3 requirements and coverage reconciled 2 Dec 2026; M-3 rule implementation status updated 3 Dec 2026. Authority: docs/Final and current NEA docs/CompSci-NEA-RO-current.docx for requirements/design; Robert's recorded decisions for clarifications; Asana for live task status; code for implementation evidence.
+Updated 3 Dec 2026: recorded the committed gravity, drag, and electric rule implementations/tests, plus TASK-37's multi-rule integration test. M-3 remains incomplete overall; CollisionDetector and outstanding RuleConfig tasks remain open.
 Paste this into a new conversation to resume Phase 1 or move on to Phase 2.
 
 ```
@@ -34,11 +34,13 @@ Decisions confirmed 23 Sep 2026:
   D13 (30 Nov; clarified 1 Dec 2026) M-2 integration calculates acceleration from force/mass, updates position by
        v*dt + 0.5*a*dt^2, then updates velocity by a*dt. This position-first formula is exact for constant
        acceleration over a tick and differs from the velocity-first legacy Particle integration order.
-  D14 (2 Dec 2026; official NEA) CollisionDetector broadphase uses sort-and-sweep over AABBs, sorting a copy
-       by minX and retaining exact x/y interval touches as candidates. Average sorting cost is O(n log n);
-       the active-list scan is O(n^2) in the worst case.
-  D15 (2 Dec 2026; official NEA) Discrete narrowphase accepts distance <= sumRadii + CONTACT_EPSILON.
-       Exact touching therefore yields ContactData with zero penetration, not "no collision".
+  D14 (2 Dec 2026; revised 4 Dec 2026) CollisionDetector broadphase sorts the supplied body list in place
+       by minX, expires an active body only when maxX < the current body's minX, and emits candidates when y
+       intervals overlap inclusively. Java's stable adaptive list sort is near-linear for already/nearly sorted
+       input and O(n log n) in the general/worst case; active-list scanning can make the sweep O(n^2) worst case.
+  D15 (2 Dec 2026; official NEA) Algorithm 4's discrete circle-pair test is distance <= sumRadii +
+       CONTACT_EPSILON. Penetration is max(0, sumRadii - distance); exact touch therefore yields zero.
+       For zero/near-zero centre separation, the fallback normal is (1, 0).
   D16 (2 Dec 2026) PhysicsRule is the general state-level contract: apply(SimulationState). Optional abstract
        template bases provide common single-body (BasicRule) and equal-and-opposite pairwise (PairwiseRule)
        traversal, detection, calculation, and force application. PairwiseRule is for interactions satisfying that
@@ -79,7 +81,7 @@ Classes:
     Implementations:
       NewtonianGravityRule   – uses PairwiseRule; BIG_G = 6.67430E-11
       UniformGravityRule     – per-body F = m·g using surface gravity [SC 4.2, 4.3]
-      ElectricFieldRule      – ELEMENTARY_CHARGE = 1.6E-19; detect() overridden for charged bodies [SC 4.4]
+      ElectricFieldRule      – pairwise Coulomb interaction for charged bodies; see implementation/design drift below
       DragRule               – SHAPE_TO_CD: Map<Shape.ShapeType, double>; configured with RuleConfig.airDensity
 
   BasicRule (abstract template)                              [D16]
@@ -94,16 +96,32 @@ Classes:
 
   CollisionDetector                                           [S-4]
     Responsibility: Three-phase detection (broadphase, narrowphase, CCD); stateless.
-    Fields:         CONTACT_EPSILON = 1E-9 · CCD_THRESHOLD = 1.0; no instance fields.
-    Methods:        sort-and-sweep AABB broadphase [SC 2.2] · discrete narrowphase · getContactData()
-                    [SC 3.4] · CCD path [SC 2.3, M-5 TASK-54/55]
+    Fields:         No instance fields. CONTACT_EPSILON = 1E-9 (> 0 and much smaller than the smallest
+                    body radius); CCD_THRESHOLD = 1.0 (> 0).
+    Methods:        broadphase(...) (Algorithm 3) · narrowphase(pairs, bodies, previousPositions, dt,
+                    simWidth) / CCD method(s) (Algorithm 4); CCD triggers when displacement magnitude >
+                    CCD_THRESHOLD * 2r.
     Depends on:     Body, Shape, ContactData
 
   ContactData                                                 [S-4/S-5]
     Responsibility: DTO carrying the contact normal and penetration depth from detector to resolver.
-    Fields:         bodyA, bodyB (null for a wall), normal, penetration (>= 0), timeOfImpact (0 for discrete
-                    contacts; within [0, dt] for CCD), as specified in the official NEA.
+    Fields:         bodyA (required), bodyB (null only for wall contacts), unit normal (A-to-B; inward for
+                    walls, magnitude 1 within CONTACT_EPSILON), penetration (>= 0), timeOfImpact (0 for
+                    discrete contacts; in [0, dt] for CCD), as specified in the official NEA.
     Depends on:     Vector2D
+
+  Collision algorithm details (official NEA; no additional geometry is inferred):
+    Algorithm 3:   Sort the supplied list in place by minX; retain active bodies unless maxX < current minX;
+                    compare y intervals inclusively and emit candidate pairs. Java's adaptive list sort is
+                    near-linear on nearly sorted input and O(n log n) in the general/worst case; the sweep is
+                    O(n^2) worst case.
+    Algorithm 4:   Test discrete circle pairs using distance <= sumRadii + CONTACT_EPSILON; use (1, 0) for
+                    zero/near-zero centre separation and max(0, sumRadii - distance) for penetration.
+                    For CCD, use previous positions and both displacements to find the earliest swept-circle
+                    root u in [0,1], report u*dt, do not duplicate a discrete contact, and check left/right
+                    wall contacts using simWidth. Return contacts without mutating bodies.
+    Known gap:     Algorithm 4 specifies circle-pair narrowphase, while SC 3.4 requires a circle/polygon
+                    contact normal within 0.01 rad. The NEA does not specify the different-shape calculation.
 
   CollisionResolver                                           [S-5]
     Responsibility: Impulse-based velocity correction.
@@ -206,6 +224,8 @@ Open questions (not decided; flagged for Robert):
   Q14 BasicRule/PairwiseRule.calculate() visibility: the NEA prose calls calculate private, but its algorithm
       section names concrete calculate() methods. D16 keeps calculate out of PhysicsRule; confirm the intended
       visibility on the optional template bases before their tasks are finalized.
+  Q15 How should the circle-pair narrowphase in NEA Algorithm 4 be reconciled with SC 3.4's
+      circle/polygon contact-normal requirement (within 0.01 rad)? The NEA does not specify that calculation.
 
 === END DESIGN STATE ===
 ```
@@ -230,11 +250,12 @@ Implementation/design drift after M-2:
 PhysicsRule design follow-up (2 Dec 2026):
 - D16 replaces the old assumption that the interface owns detect, calculate, and a default per-body apply loop. The interface now owns only state-level application; BasicRule and PairwiseRule are reusable implementation templates, not requirements for every rule.
 - The current worktree names the pairwise implementation NewtonianGravityRule (the earlier design and NEA task call it GravityRule); it uses PairwiseRule. UniformGravityRule uses BasicRule. Both template bases currently return null from their default calculate methods; require concrete implementations to provide calculations before treating the templates as safe for extension.
-- Focused tests now cover the interface's custom state-level apply contract (`PhysicsRuleTest`), single-body detection and force dispatch (`BasicRuleTest`), and unordered pair traversal, detection, and equal-and-opposite force dispatch (`PairwiseRuleTest`). The three-class targeted test run passed; these tests do not test concrete gravity calculations or RuleConfig enablement.
+- Focused template tests cover the interface's custom state-level apply contract (`PhysicsRuleTest`), single-body detection and force dispatch (`BasicRuleTest`), and unordered pair traversal, detection, and equal-and-opposite force dispatch (`PairwiseRuleTest`). These template tests do not cover concrete rule calculations or RuleConfig enablement; concrete-rule coverage is recorded below.
 - By D17, TASK-26/27 concern RuleConfig/execution-owner selection only: enabled configurations run, disabled configurations are skipped. Do not add toggle state to PhysicsRule or BasicRule/PairwiseRule.
-- These are worktree observations, not evidence that the related Asana tasks are complete. The current hierarchy passes `mvnw.cmd test` (48 tests); Maven reports a JaCoCo execution-data/class mismatch warning, so the coverage report is not reliable for this run.
+- The test results cited above are limited to the M-3 template tests; see the dated implementation-status note below for the later full-suite result. Maven has reported a JaCoCo execution-data/class mismatch warning, so the coverage report is not reliable for affected runs.
+- ElectricFieldRule implementation drift (3 Dec 2026): the committed class extends PairwiseRule and calculates Coulomb force from two body charges and their separation; it does not expose a uniform external electric-field vector or use an elementary-charge constant. Its four tests cover charged-pair detection, like-charge repulsion, unlike-charge attraction, and equal-and-opposite application. The earlier Asana TASK-32/34 qE description and the NEA/class-table field model should be reviewed before claiming exact requirement equivalence; the implementation and tests are recorded as complete, with this discrepancy retained for student review.
 
-M-3 implementation status (2 Dec 2026):
-- Asana M-3 parent and all linked children remain incomplete. The current worktree contains a state-level `PhysicsRule.apply(SimulationState)` contract, `BasicRule` and `PairwiseRule` templates, gravity implementations using the respective templates, and `PhysicsRuleTest`. This is partial implementation evidence only; it does not change Asana task status. The template calculations still have null-returning defaults. `CollisionDetector` remains a false/null stub and `ContactData` is empty.
-- M-3 covers SC 2.2, SC 3.4, and rule behavior in SC 4.1–4.4/4.6. SC 4.5's no-World-change extensibility proof remains TASK-76 in M-6; SC 2.3 CCD remains M-5. The official NEA test for SC 2.2 uses 20 dispersed bodies and requires fewer than 190 narrowphase calls; SC 3.4 requires a circle/polygon contact normal within 0.01 rad.
+M-3 implementation status (updated 3 Dec 2026):
+- `PhysicsRule.apply(SimulationState)`, the `BasicRule` and `PairwiseRule` templates, and their focused contract/template tests are implemented. Newtonian gravity, uniform gravity, drag, and electric pairwise rules and their tests are committed (TASK-30/31/35/36/147/148 in commit d08c21c; TASK-32/33/34 in commit 472f9a1). `RulesIntegrationTest` applies uniform gravity, electric force, and drag to the same state and verifies their combined accelerations (TASK-37), without combining uniform and Newtonian gravity. Its focused run passed 1 test on 3 Dec 2026. The full suite previously passed 67 tests on 3 Dec 2026. The M-3 milestone remains incomplete: RuleConfig enablement/parameter tasks remain open; `CollisionDetector` remains a false/null stub and `ContactData` is empty.
+- M-3 covers SC 2.2, SC 3.4, and rule behavior in SC 4.1–4.4/4.6. SC 4.5's no-World-change extensibility proof remains TASK-76 in M-6; SC 2.3 CCD remains M-5. The official NEA T-05 test for SC 2.2 uses 20 dispersed bodies, logs broadphase candidates and narrowphase calls, and requires fewer than 190 narrowphase calls; SC 3.4 requires a circle/polygon contact normal within 0.01 rad.
 - The NEA's discrete contact condition includes exact touching (`distance <= sumRadii + CONTACT_EPSILON`), producing zero penetration. Its M-3 broadphase is the chosen sort-and-sweep AABB algorithm. The detailed narrowphase pseudocode is circle-based even though SC 3.4 requires different-shape normals; TASK-43 records that coverage.

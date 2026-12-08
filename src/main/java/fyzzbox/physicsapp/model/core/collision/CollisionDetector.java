@@ -13,10 +13,11 @@ public class CollisionDetector {
 
     public List<Map<Body, Body>> broadPhase(List<Body> bodies) {
         List<Map<Body, Body>> pairs = new ArrayList<>();
-        bodies.sort(Comparator.comparingDouble(Body::getMinX));
+        List<Body> sweepBodies = new ArrayList<>(bodies);
+        sweepBodies.sort(Comparator.comparingDouble(Body::getMinX));
         List<Body> active = new ArrayList<>();
 
-        for (Body a : bodies) {
+        for (Body a : sweepBodies) {
             int j = 0;
             while (j < active.size()) {
                 Body b = active.get(j);
@@ -125,7 +126,7 @@ public class CollisionDetector {
             return null;
         }
 
-        double timeOfImpact = u * dt;
+        double timeOfImpact = Math.min(u * dt, ContactData.MAX_TIME_OF_IMPACT);
         Vector2D impactA = prevPosA.add(a.getVelocity().scale(timeOfImpact));
         Vector2D impactB = prevPosB.add(b.getVelocity().scale(timeOfImpact));
         Vector2D normal = impactB.subtract(impactA);
@@ -248,7 +249,8 @@ public class CollisionDetector {
         if (normal.magnitude() <= CONTACT_EPSILON) {
             normal = new Vector2D(1, 0);
         }
-        double timeOfImpact = Math.min(result.timeOfImpact * dt, 1 / 30.0);
+        double timeOfImpact = Math.min(result.timeOfImpact * dt,
+                ContactData.MAX_TIME_OF_IMPACT);
         return new ContactData(a, b, normal, 0, timeOfImpact);
     }
 
@@ -288,7 +290,8 @@ public class CollisionDetector {
         if (normal.magnitude() <= CONTACT_EPSILON) {
             normal = circleFirst ? new Vector2D(-1, 0) : new Vector2D(1, 0);
         }
-        double timeOfImpact = Math.min(result.timeOfImpact * dt, 1 / 30.0);
+        double timeOfImpact = Math.min(result.timeOfImpact * dt,
+                ContactData.MAX_TIME_OF_IMPACT);
         return new ContactData(first, second, normal, 0, timeOfImpact);
     }
 
@@ -372,13 +375,15 @@ public class CollisionDetector {
             penetration = Math.max(0, halfWidth - currentPosition);
             if (previous.x() - halfWidth > 0 && body.getVelocity().x() < 0 && dt > 0) {
                 timeOfImpact = (previous.x() - halfWidth) / -body.getVelocity().x();
-                timeOfImpact = Math.max(0, Math.min(dt, timeOfImpact));
+                timeOfImpact = Math.max(0, Math.min(
+                        Math.min(dt, ContactData.MAX_TIME_OF_IMPACT), timeOfImpact));
             }
         } else {
             penetration = Math.max(0, currentPosition + halfWidth - simWidth);
             if (previous.x() + halfWidth < simWidth && body.getVelocity().x() > 0 && dt > 0) {
                 timeOfImpact = (simWidth - (previous.x() + halfWidth)) / body.getVelocity().x();
-                timeOfImpact = Math.max(0, Math.min(dt, timeOfImpact));
+                timeOfImpact = Math.max(0, Math.min(
+                        Math.min(dt, ContactData.MAX_TIME_OF_IMPACT), timeOfImpact));
             }
         }
         return new ContactData(body, null, normal, penetration, timeOfImpact);

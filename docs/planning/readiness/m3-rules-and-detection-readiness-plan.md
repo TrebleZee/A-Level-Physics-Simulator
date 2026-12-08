@@ -1,7 +1,48 @@
 # M-3 Readiness Plan — PhysicsRule + CollisionDetector
 
 **Assessment date:** 8 December 2026  
-**Decision:** **Not ready for a pull request or milestone completion.** The branch contains substantial M-3 implementation and the current test suite passes, but material design/acceptance questions remain, review findings need resolution, and the worktree contains unrelated uncommitted work.
+**Decision:** **Resolved for PR re-review.** The four fresh blockers are closed by code, tests, and planning reconciliation. This plan supersedes the historical not-ready assessment below.
+
+## Closure verification — 8 December 2026
+
+1. TASK-176 is reconciled to D20/D21: all four ordered circle/square narrowphase pairs are represented, and the square/circle test verifies the normal within 0.01 radians.
+2. broadPhase now sorts a private copy; caller order is preserved and unmodifiable input is accepted.
+3. ContactData defines `MAX_TIME_OF_IMPACT = 1/60 s`; generated circle/square/swept contacts and wall contacts clamp to that bound.
+4. Backlog v6 marks M-3 implementation and the four closure fix tasks complete; the design state records D20/D21 and resolves Q14/Q15.
+
+The focused M-3 readiness command passed 36 tests. The full Maven suite passed 88 tests. No manual/visual acceptance check was performed.
+
+## Fresh assessment — 8 December 2026
+
+### Scope and evidence
+
+- Branch `m3/rules-and-detection` is at `1545c816ce64802f3f87be30fa746b50e65e4b4e`, equal to `origin/m3/rules-and-detection`. `master` and the merge base are `990b1de0cd9edb63314560c9767dd10da66a58e0`; `master...HEAD` is 15 commits ahead, 0 behind, with 48 files changed (+2,117/-76). The committed diff is M-3 implementation/tests/evidence/planning; unrelated work is outside that range.
+- At review start, the worktree had 15 modified tracked paths, six untracked paths, and no staged files. Existing changes include UI/controller/settings, RuleConfig, World/Environment, legacy prototype, planning and tests/artifacts; none were staged, reverted, or edited. The current worktree `design-state.md` update is uncommitted and therefore absent from the committed PR range.
+- Reviewed `docs/planning/backlog-v1.md`, `backlog-v5.md`, current `design-state.md`, M-3 evidence and code/tests, `.claude/CLAUDE.md`, `.github/copilot-instructions.md`, `.agents/skills/nea-commit/SKILL.md`, and the `code-review` skill.
+- Task records disagree: backlog v5 leaves TASK-38–43 and TASK-175–176 open, while marking local TASK-177–182 complete. Asana search shows the M-3 parent and verification-plan task incomplete; individual TASK-38–43 and TASK-175 are complete, but TASK-176 is incomplete. Asana parent notes retain stale scope statements, including RuleConfig tasks now moved to M-8. Worktree D20 claims Q14/Q15 resolved, but that planning change is uncommitted and TASK-176 remains open.
+- Current T-05 test uses 20 dispersed bodies, produces zero candidates, calls `narrowPhase()` on the empty candidate list, and asserts zero per-pair checks (`CollisionDetectorTest.java:70–89`). The production loop processes each candidate once, so the zero result follows for this implementation; its count is derived from candidate size rather than instrumented. The old TASK-39 evidence draft still describes the pre-integration state.
+- Checks run: `.\mvnw.cmd '-Dtest=CollisionDetectorTest,ContactDataTest,PhysicsRuleTest,BasicRuleTest,PairwiseRuleTest,RulesIntegrationTest,UniformGravityRuleTest,NewtonianGravityRuleTest,ElectricFieldRuleTest,DragRuleTest' 'test'` — 34 tests, 0 failures/errors/skips, `BUILD SUCCESS`; `.\mvnw.cmd 'test'` — 86 tests, 0 failures/errors/skips, `BUILD SUCCESS`. Both ran against the current worktree; the full run is not an isolated test of `master...HEAD`. No manual/visual acceptance check was performed. JaCoCo analyzed 51 classes without the previously reported mismatch in these runs; no coverage claim is made.
+
+### Blockers and ordered closure actions
+
+1. **Resolve TASK-176 and verify the approved shape matrix.** TASK-176 requires reconciling circle-based Algorithm 4 with SC 3.4 contact-normal coverage. The worktree D20 says all four ordered circle/square pairs are supported, but TASK-176 is open in Asana/backlog and the committed planning record lacks D20. The detector dispatches four ordered pairs (`CollisionDetector.java:45–50`), but tests cover circle/circle, circle/square, and square/square only; no square/circle narrowphase test exists (`CollisionDetectorTest.java:122–196`). Confirm the approved scope against the NEA, test every claimed pair and normal orientation (including SC 3.4’s `<= 0.01 rad` requirement), then reconcile TASK-176 and the parent/task notes.
+2. **Medium review finding — preserve broadphase input (confidence 9).** `CollisionDetector.java:16` sorts the caller’s list in place, contrary to TASK-38’s Asana specification to sort a copy; `CollisionDetectorTest.java:46–54` codifies the mutation. This reorders caller-owned simulation state and throws for an unmodifiable list; sort a copy and test unchanged caller order plus unmodifiable-list input, then rerun focused collision tests.
+3. **Medium review finding — align ContactData TOI bound (confidence 9).** TASK-41 requires CCD `timeOfImpact` within `[0, dt]`; design-state D5 sets `dt = 1/60 s`, but `ContactData.java:21–22` accepts through `1/30 s`, so `0.02 s` is accepted. Align the bound with the documented step (or make the bound explicit in the API), test the valid maximum and rejection above `1/60 s`, and confirm generated contacts comply.
+4. **Reconcile planning/task-status evidence.** Local TASK-181 is marked complete while backlog v5, Asana child/parent records, and the uncommitted D20 decision conflict. After resolving the technical/design items, reconcile the local backlog/design-state and current Asana statuses to actual evidence; keep M-8 RuleConfig tasks out of M-3. Recheck `git status --short --branch` and `master...HEAD` to ensure any PR scope excludes all unrelated worktree changes.
+
+### Non-blocking follow-ups
+
+- The T-05 count is derived from the candidate count, which is exact for the current one-dispatch-per-candidate loop; consider instrumentation or a recorded result if that implementation relationship changes.
+- Do not use the 4 December TASK-39 draft as evidence for the newer T-05 test; update evidence only in the authorized milestone workflow. No historical log was edited here.
+- Maven emitted Java/Jansi/Unsafe and JavaFX/FXML compatibility warnings, but tests passed. SC 10.1–10.7 remain an unplanned project-level follow-up, not an M-3 blocker.
+
+### Re-assessment gate
+
+Review the exact M-3 diff after actions 1–4, rerun the focused command and `.\mvnw.cmd 'test'`, reconcile the task/design evidence, and confirm the final PR boundary. Do not create the M-3 PR or completion NEA log until each blocker is closed with evidence.
+
+## Historical prior assessment — superseded by the fresh assessment above
+
+The following section is retained as a historical snapshot only. Its branch hash, task/status conclusions, and blocker list are not the current review.
 
 ## Closure assessment — 8 December 2026
 

@@ -1,6 +1,6 @@
 # FyzzBox – nea-planner Design State
-Reconciled 23 Sep 2026; follow-up decisions recorded 19 Nov 2026; M-0 implementation drift recorded 28 Nov 2026; M-1 implementation drift recorded 30 Nov 2026; M-2 implementation status and drift recorded 1 Dec 2026; M-3 requirements and coverage reconciled 2 Dec 2026; M-3 rule implementation status updated 3 Dec 2026. Authority: docs/Final and current NEA docs/CompSci-NEA-RO-current.docx for requirements/design; Robert's recorded decisions for clarifications; Asana for live task status; code for implementation evidence.
-Updated 3 Dec 2026: recorded the committed gravity, drag, and electric rule implementations/tests, plus TASK-37's multi-rule integration test. M-3 remains incomplete overall; CollisionDetector and outstanding RuleConfig tasks remain open.
+Reconciled 23 Sep 2026; follow-up decisions recorded 19 Nov 2026; M-0 implementation drift recorded 28 Nov 2026; M-1 implementation drift recorded 30 Nov 2026; M-2 implementation status and drift recorded 1 Dec 2026; M-3 requirements and coverage reconciled 2 Dec 2026; M-3 rule implementation status updated 3 Dec 2026; M-3 readiness decisions and T-05 evidence updated 8 Dec 2026. Authority: docs/Final and current NEA docs/CompSci-NEA-RO-current.docx for requirements/design; Robert's recorded decisions for clarifications; Asana for live task status; code for implementation evidence.
+Updated 8 Dec 2026: moved RuleConfig enablement and parameter work (TASK-26–29) from M-3 to M-8 alongside EnvSettings, per D19. Resolved M-3 ElectricFieldRule behavior, template calculate visibility, and circle/polygon shape coverage; M-3 code fixes are backed by focused and full test runs.
 Paste this into a new conversation to resume Phase 1 or move on to Phase 2.
 
 ```
@@ -52,6 +52,14 @@ Decisions confirmed 23 Sep 2026:
   D18 (3 Dec 2026) RuleConfig identifies a supported rule type and its parameters. During scenario initialization,
        EnvironmentController creates instances for enabled configurations and installs them on World; scenario
        rule settings can only be edited while creating a new scenario.
+  D19 (8 Dec 2026) Defer RuleConfig enablement and parameter work (TASK-26–29) from M-3 to M-8 so it is
+       implemented alongside EnvSettings, which Robert plans to create there. This changes milestone ownership
+       only; the RuleConfig and rule-execution design in D17/D18 remains unchanged.
+  D20 (8 Dec 2026) ElectricFieldRule uses pairwise Coulomb forces between charged bodies. BasicRule.calculate()
+        and PairwiseRule.calculate() remain public template extension hooks. Collision narrowphase supports
+        circle/circle, circle/square, square/circle, and square/square contact pairs.
+  D21 (8 Dec 2026) CollisionDetector and ContactData use the fixed 1/60-second engine timestep as the maximum
+        time-of-impact. broadPhase sorts a private copy and preserves caller list order and unmodifiable inputs.
 
 Classes:
   Vector2D                                                    [S-1] [implemented M-1]
@@ -221,11 +229,8 @@ Open questions (not decided; flagged for Robert):
       Keep them or drop them? (Needs your say-so under CLAUDE.md.)
   Q12 SimulationState.fromJSON(json): void as an instance method, or a static factory returning a new state?
   Q13 Wall elasticity (Feature 6): a boundary property or a CollisionResolver parameter? (Open in M-8.)
-  Q14 BasicRule/PairwiseRule.calculate() visibility: the NEA prose calls calculate private, but its algorithm
-      section names concrete calculate() methods. D16 keeps calculate out of PhysicsRule; confirm the intended
-      visibility on the optional template bases before their tasks are finalized.
-  Q15 How should the circle-pair narrowphase in NEA Algorithm 4 be reconciled with SC 3.4's
-      circle/polygon contact-normal requirement (within 0.01 rad)? The NEA does not specify that calculation.
+  Q14 RESOLVED by D20 (8 Dec 2026): BasicRule.calculate() and PairwiseRule.calculate() are public template extension hooks.
+  Q15 RESOLVED by D20 (8 Dec 2026): M-3 narrowphase supports all four circle/square shape-pair combinations.
 
 === END DESIGN STATE ===
 ```
@@ -249,13 +254,14 @@ Implementation/design drift after M-2:
 
 PhysicsRule design follow-up (2 Dec 2026):
 - D16 replaces the old assumption that the interface owns detect, calculate, and a default per-body apply loop. The interface now owns only state-level application; BasicRule and PairwiseRule are reusable implementation templates, not requirements for every rule.
-- The current worktree names the pairwise implementation NewtonianGravityRule (the earlier design and NEA task call it GravityRule); it uses PairwiseRule. UniformGravityRule uses BasicRule. Both template bases currently return null from their default calculate methods; require concrete implementations to provide calculations before treating the templates as safe for extension.
+- The current worktree names the pairwise implementation NewtonianGravityRule (the earlier design and NEA task call it GravityRule); it uses PairwiseRule. UniformGravityRule uses BasicRule. BasicRule.calculate() and PairwiseRule.calculate() are public extension hooks and throw UnsupportedOperationException by default so subclasses cannot silently return null.
 - Focused template tests cover the interface's custom state-level apply contract (`PhysicsRuleTest`), single-body detection and force dispatch (`BasicRuleTest`), and unordered pair traversal, detection, and equal-and-opposite force dispatch (`PairwiseRuleTest`). These template tests do not cover concrete rule calculations or RuleConfig enablement; concrete-rule coverage is recorded below.
 - By D17, TASK-26/27 concern RuleConfig/execution-owner selection only: enabled configurations run, disabled configurations are skipped. Do not add toggle state to PhysicsRule or BasicRule/PairwiseRule.
 - The test results cited above are limited to the M-3 template tests; see the dated implementation-status note below for the later full-suite result. Maven has reported a JaCoCo execution-data/class mismatch warning, so the coverage report is not reliable for affected runs.
-- ElectricFieldRule implementation drift (3 Dec 2026): the committed class extends PairwiseRule and calculates Coulomb force from two body charges and their separation; it does not expose a uniform external electric-field vector or use an elementary-charge constant. Its four tests cover charged-pair detection, like-charge repulsion, unlike-charge attraction, and equal-and-opposite application. The earlier Asana TASK-32/34 qE description and the NEA/class-table field model should be reviewed before claiming exact requirement equivalence; the implementation and tests are recorded as complete, with this discrepancy retained for student review.
+- ElectricFieldRule (3/8 Dec 2026): confirmed by Robert as a pairwise Coulomb interaction between charged bodies. The class extends PairwiseRule and calculates force from charges and separation. Its four tests cover charged-pair detection, like-charge repulsion, unlike-charge attraction, and equal-and-opposite application.
 
-M-3 implementation status (updated 3 Dec 2026):
-- `PhysicsRule.apply(SimulationState)`, the `BasicRule` and `PairwiseRule` templates, and their focused contract/template tests are implemented. Newtonian gravity, uniform gravity, drag, and electric pairwise rules and their tests are committed (TASK-30/31/35/36/147/148 in commit d08c21c; TASK-32/33/34 in commit 472f9a1). `RulesIntegrationTest` applies uniform gravity, electric force, and drag to the same state and verifies their combined accelerations (TASK-37), without combining uniform and Newtonian gravity. Its focused run passed 1 test on 3 Dec 2026. The full suite previously passed 67 tests on 3 Dec 2026. The M-3 milestone remains incomplete: RuleConfig enablement/parameter tasks remain open; `CollisionDetector` remains a false/null stub and `ContactData` is empty.
+M-3 implementation status (updated 8 Dec 2026):
+- `PhysicsRule.apply(SimulationState)`, the `BasicRule` and `PairwiseRule` templates, and their focused contract/template tests are implemented. Newtonian gravity, uniform gravity, drag, and electric pairwise rules and their tests are committed (TASK-30/31/35/36/147/148 in commit d08c21c; TASK-32/33/34 in commit 472f9a1). `RulesIntegrationTest` applies uniform gravity, electric force, and drag to the same state and verifies their combined accelerations (TASK-37), without combining uniform and Newtonian gravity. M-3 readiness fixes are backed by a focused 21-test run and a full 86-test run on 8 Dec 2026. RuleConfig enablement/parameter tasks remain open under M-8.
+- Fresh readiness closure on 8 Dec 2026: broadPhase preserves caller order and accepts unmodifiable lists; ContactData and generated contacts use a maximum time of impact of 1/60 s; the missing square/circle normal test now covers the SC 3.4 0.01-radian requirement. The focused readiness command passed 36 tests and the full Maven suite passed 88 tests.
 - M-3 covers SC 2.2, SC 3.4, and rule behavior in SC 4.1–4.4/4.6. SC 4.5's no-World-change extensibility proof remains TASK-76 in M-6; SC 2.3 CCD remains M-5. The official NEA T-05 test for SC 2.2 uses 20 dispersed bodies, logs broadphase candidates and narrowphase calls, and requires fewer than 190 narrowphase calls; SC 3.4 requires a circle/polygon contact normal within 0.01 rad.
 - The NEA's discrete contact condition includes exact touching (`distance <= sumRadii + CONTACT_EPSILON`), producing zero penetration. Its M-3 broadphase is the chosen sort-and-sweep AABB algorithm. The detailed narrowphase pseudocode is circle-based even though SC 3.4 requires different-shape normals; TASK-43 records that coverage.

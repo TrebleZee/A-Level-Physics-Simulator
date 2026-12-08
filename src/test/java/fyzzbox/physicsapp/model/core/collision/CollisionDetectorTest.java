@@ -7,6 +7,7 @@ import fyzzbox.physicsapp.model.core.rigidbodies.SquareShape;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -44,14 +45,14 @@ class CollisionDetectorTest {
     }
 
     @Test
-    void broadPhase_sortsInputBodiesInPlaceByMinX() {
+    void broadPhase_preservesCallerOrderAndAcceptsUnmodifiableInput() {
         Body right = createBody(1, 3.0, 0.0);
         Body left = createBody(2, 0.0, 0.0);
-        List<Body> bodies = new ArrayList<>(List.of(right, left));
+        List<Body> bodies = Collections.unmodifiableList(List.of(right, left));
 
         detector.broadPhase(bodies);
 
-        assertEquals(List.of(left, right), bodies);
+        assertEquals(List.of(right, left), bodies);
     }
 
     @Test
@@ -192,6 +193,25 @@ class CollisionDetectorTest {
         assertNormalMatchesDirection(contact, circle, square, circleToClosestPoint, 0.01);
         double cosine = Math.max(-1, Math.min(1, contact.normal().dot(
                 contact.bodyA() == circle ? circleToClosestPoint : circleToClosestPoint.negate())));
+        assertTrue(Math.acos(cosine) < 0.01);
+    }
+
+    @Test
+    void narrowPhase_detectsSquareCircleOverlapWithMatchingNormal() {
+        Body square = new Body(1, new SquareShape(1), new Vector2D(0, 0),
+                Vector2D.zero(), 1, 0);
+        Body circle = new Body(2, new CircleShape(0.8), new Vector2D(0.9, 0.9),
+                Vector2D.zero(), 1, 0);
+
+        List<ContactData> contacts = detector.narrowPhase(
+                List.of(Map.of(square, circle)), List.of(), Map.of(), 1 / 60.0, 10);
+
+        assertEquals(1, contacts.size());
+        ContactData contact = contacts.getFirst();
+        Vector2D squareToCircle = new Vector2D(0.4, 0.4).normalize();
+        assertNormalMatchesDirection(contact, square, circle, squareToCircle, 0.01);
+        double cosine = Math.max(-1, Math.min(1,
+                contact.normal().dot(squareToCircle)));
         assertTrue(Math.acos(cosine) < 0.01);
     }
 

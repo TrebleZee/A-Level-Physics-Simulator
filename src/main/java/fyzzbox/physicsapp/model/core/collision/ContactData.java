@@ -4,6 +4,8 @@ import fyzzbox.physicsapp.model.core.Vector2D;
 import fyzzbox.physicsapp.model.core.rigidbodies.Body;
 
 public record ContactData(Body bodyA, Body bodyB, Vector2D normal, double penetration, double timeOfImpact) {
+    public static final double MAX_TIME_OF_IMPACT = 1.0 / 60.0;
+
     public ContactData {
         if (bodyA == null || normal == null) {
             throw new IllegalArgumentException("BodyA and normal cannot be null.");
@@ -18,7 +20,8 @@ public record ContactData(Body bodyA, Body bodyB, Vector2D normal, double penetr
         if (!Double.isFinite(penetration) || penetration < 0) {
             throw new IllegalArgumentException("Penetration depth must be finite and cannot be negative.");
         }
-        if (!Double.isFinite(timeOfImpact) || timeOfImpact < 0 || timeOfImpact > 1 / 30.0) {
+        if (!Double.isFinite(timeOfImpact) || timeOfImpact < 0
+                || timeOfImpact > MAX_TIME_OF_IMPACT) {
             throw new IllegalArgumentException("Time of impact cannot be negative or exceed the time step.");
         }
     }

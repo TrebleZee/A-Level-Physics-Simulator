@@ -15,7 +15,15 @@ class ContactDataTest {
     @Test
     void constructsWithFiniteValidValues() {
         assertDoesNotThrow(() -> new ContactData(
-                bodyA, bodyB, new Vector2D(1, 0), 0.25, 0.01));
+                bodyA, bodyB, new Vector2D(1, 0), 0.25,
+                ContactData.MAX_TIME_OF_IMPACT));
+    }
+
+    @Test
+    void rejectsTimeOfImpactAboveFixedTimestep() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new ContactData(bodyA, bodyB, new Vector2D(1, 0),
+                        0.25, ContactData.MAX_TIME_OF_IMPACT + 1e-6));
     }
 
     @Test

@@ -4,7 +4,7 @@ package fyzzbox.physicsapp.model.core.rigidbodies;
 import fyzzbox.physicsapp.model.core.Vector2D;
 
 public class Body {
-    private final int ID;
+    public final int ID;
     private Vector2D position;
     private Vector2D velocity;
     private Vector2D acceleration;
@@ -42,6 +42,22 @@ public class Body {
     }
 
     // Getters
+
+    public double getMinX() {
+        return position.x() - shape.getHalfWidth();
+    }
+
+    public double getMaxX() {
+        return position.x() + shape.getHalfWidth();
+    }
+
+    public double getMinY() {
+        return position.y() - shape.getHalfHeight();
+    }
+
+    public double getMaxY() {
+        return position.y() + shape.getHalfHeight();
+    }
 
     public Vector2D getPosition() {
         return position;

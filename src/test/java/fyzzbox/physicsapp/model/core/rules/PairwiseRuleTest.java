@@ -9,8 +9,19 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class PairwiseRuleTest {
+
+    @Test
+    void missingCalculateThrowsUnsupportedOperationException() {
+        PairwiseRule rule = new PairwiseRule() {};
+        Body first = body(1, 0.0);
+        Body second = body(2, 1.0);
+
+        assertThrows(UnsupportedOperationException.class,
+                () -> rule.apply(stateWith(first, second)));
+    }
 
     @Test
     void appliesEqualAndOppositeForcesForEachUnorderedPair() {

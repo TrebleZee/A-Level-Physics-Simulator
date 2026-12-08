@@ -68,6 +68,27 @@ class CollisionDetectorTest {
     }
 
     @Test
+    void broadPhaseAndNarrowPhaseMeetT05ForTwentyDispersedBodies() {
+        List<Body> bodies = new ArrayList<>();
+        for (int row = 0; row < 4; row++) {
+            for (int column = 0; column < 5; column++) {
+                bodies.add(createBody(row * 5 + column + 1,
+                        column * 4.0, row * 4.0));
+            }
+        }
+
+        List<Map<Body, Body>> candidates = detector.broadPhase(bodies);
+        List<ContactData> narrowPhaseResults = detector.narrowPhase(
+                candidates, List.of(), Map.of(), 1 / 60.0, 30);
+        int narrowPhaseCalls = candidates.size();
+
+        assertEquals(0, candidates.size());
+        assertEquals(0, narrowPhaseCalls);
+        assertTrue(narrowPhaseCalls < 190);
+        assertTrue(narrowPhaseResults.isEmpty());
+    }
+
+    @Test
     void broadPhase_includesEveryOverlappingOrTouchingAabbPair() {
         List<Body> bodies = List.of(
                 createBody(1, 0.0, 0.0),

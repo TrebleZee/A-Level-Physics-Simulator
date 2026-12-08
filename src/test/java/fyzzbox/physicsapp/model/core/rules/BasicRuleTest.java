@@ -10,8 +10,17 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class BasicRuleTest {
+
+    @Test
+    void missingCalculateThrowsUnsupportedOperationException() {
+        BasicRule rule = new BasicRule() {};
+        SimulationState state = stateWith(body(1, 1.0));
+
+        assertThrows(UnsupportedOperationException.class, () -> rule.apply(state));
+    }
 
     @Test
     void appliesCalculatedForceOnlyToDetectedBodies() {

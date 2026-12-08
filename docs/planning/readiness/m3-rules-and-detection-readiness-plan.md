@@ -1,0 +1,88 @@
+# M-3 Readiness Plan — PhysicsRule + CollisionDetector
+
+**Assessment date:** 8 December 2026  
+**Decision:** **Not ready for a pull request or milestone completion.** The branch contains substantial M-3 implementation and the current test suite passes, but material design/acceptance questions remain, review findings need resolution, and the worktree contains unrelated uncommitted work.
+
+## Closure assessment — 8 December 2026
+
+**Code-ready decision:** the M-3 technical blockers identified in this plan have been resolved or made verifiable:
+- ElectricFieldRule behavior is confirmed as pairwise Coulomb forces; calculate() hooks remain public; circle, square, and mixed shape-pair coverage is required and implemented.
+- BasicRule and PairwiseRule now throw UnsupportedOperationException when calculate() is not implemented.
+- ContactData rejects NaN and infinite penetration/time-of-impact values.
+- A deterministic 20-body dispersed T-05-style collision test records zero candidate pairs and zero narrowphase calls.
+- Focused M-3 tests: 21 run, 0 failures.
+- Full Maven suite: 86 run, 0 failures.
+
+**PR boundary:** the M-3 commit range is `master...HEAD` (45 committed files). Unrelated uncommitted UI/controller/prototype/planning work remains outside the M-3 PR scope. The readiness fixes are uncommitted and require normal commit confirmation before PR preparation.
+
+## Scope and evidence reviewed
+
+- Current branch: `m3/rules-and-detection`, `HEAD` `6c9e642`.
+- Comparison base: `master` at `990b1de`; the branch contains 14 commits and its committed range changes 45 files (+1,662/-76).
+- Planning: `docs/planning/backlog-v4.md` and `docs/planning/design-state.md`; repository instructions: `.claude/CLAUDE.md`, `.github/copilot-instructions.md`, and `.agents/skills/nea-commit/SKILL.md`; review procedure: `.agents/skills/code-review/SKILL.md`.
+- M-3 code/tests and existing drafts under `docs/evidence/logs/M-3/`, including the collision-detector implementation and TASK-38–43/175 entries.
+- At review start, the worktree had 15 modified tracked files and six untracked paths: `.awb/`, `dependency-reduced-pom.xml`, an NEA backup, an M-2 readiness plan, controller tests, and `RuleConfigTest`. These worktree changes are additional to the committed range; none were staged, edited, or otherwise changed during this assessment. The readiness plan is the only file created for this assessment. The modified paths include unrelated controller/settings/UI, RuleConfig, legacy prototype, and planning work.
+- Executed `.\mvnw.cmd 'test'` from the repository root: 78 tests, 0 failures, 0 errors, 0 skipped; `BUILD SUCCESS`. This was run against the current worktree, so it is not isolated evidence for only the committed M-3 range. No manual/visual acceptance check was performed. The design-state records a JaCoCo execution-data/class mismatch on an earlier run; no coverage conclusion is drawn here. Live Asana status was not available for this assessment.
+
+The backlog still marks TASK-38–43 and TASK-175–176 open. Meanwhile, the design-state implementation note dated 3 December still says `CollisionDetector` is a stub and `ContactData` is empty, contradicted by the current branch and later M-3 drafts. Treat those statuses/notes as unresolved evidence, not proof either way.
+
+## Blockers and ordered closure actions
+
+### 1. Resolve the M-3 requirement/design gates
+
+**Unmet/unverified criteria:** TASK-176 and design-state Q15 (reconcile circle-based Algorithm 4 with SC 3.4's circle/polygon contact-normal requirement); SC 4.4 / TASK-32 and TASK-34 rule equivalence; design-state Q14 on `BasicRule`/`PairwiseRule.calculate()` visibility.
+
+**Evidence:** The design-state retains Q14/Q15 as open. Its ElectricFieldRule note says the implemented rule uses pairwise Coulomb forces between charged bodies, whereas the earlier task/NEA description uses `qE` and a field model, and explicitly calls for student review before claiming equivalence. The current collision test covers one circle/square corner-normal case; it does not itself settle the remaining shape-coverage question.
+
+**Actions:** Robert must confirm the intended electric-field behavior and the required shape/API scope against the authoritative NEA and project decisions. Then implement the agreed behavior if needed, add tests for the agreed cases, and record the decisions; do not silently infer that the present implementations are equivalent.
+
+**Re-assessment verification:** Review the confirmed requirement/design decision, matching implementation and tests; verify TASK-176/Q14/Q15 are resolved in the applicable planning/evidence records. For ElectricFieldRule, verify tests exercise the agreed `qE` or pairwise-Coulomb behavior, including the expected force direction and magnitude for the confirmed model.
+
+### 2. Fix template failure behavior and ContactData numeric invariants
+
+**Unmet criterion:** TASK-25's reusable rule-template contract and TASK-41's ContactData field invariants are not safely enforced for invalid/default values.
+
+**Review findings:**
+
+- **Medium — `BasicRule.java:13–15` and `PairwiseRule.java:13–15`:** both default `calculate()` methods return `null`; their `apply()` methods pass that value to `Body.applyForce()`, which rejects null. A concrete subclass that omits a calculation therefore fails at runtime instead of being forced to provide one or failing clearly at the template boundary. Existing template tests use subclasses that override `calculate()`.
+- **Medium — `ContactData.java:11–18`:** the normal-magnitude, penetration, and time-of-impact comparisons do not reject `NaN` (comparisons with `NaN` are false), so invalid contact data can pass constructor validation. There are no tests showing rejection of non-finite fields.
+
+**Actions:** Make the template calculation contract fail-fast (for example, require an implementation or throw an explicit unsupported-operation exception) and add a test for the missing-calculation path. Explicitly reject non-finite normal components/magnitude, penetration, and time of impact; add constructor tests for `NaN` and infinities and retain the existing valid-value cases.
+
+**Re-assessment verification:** Run the focused rule-template and ContactData tests, then the full Maven test suite. Confirm invalid values are rejected and all valid collision contacts still construct successfully.
+
+### 3. Produce direct evidence for the broadphase performance criterion
+
+**Unverified criterion:** TASK-39 and the T-05 evidence described in `design-state.md` require a 20-body scenario with fewer than 190 narrowphase calls and recorded candidate/call counts.
+
+**Evidence:** `CollisionDetectorTest.broadPhase_reducesCandidatesBelowAllPairsForTwentyBodies()` asserts 19 broadphase candidates against the 190 all-pairs maximum, but does not invoke or count narrowphase operations or record the T-05 call count. Existing TASK-39/TASK-175 drafts are useful context, not a substitute for the missing direct measurement.
+
+**Actions:** Add or run a deterministic 20-body T-05-style check that records broadphase candidates and actual narrowphase processing/calls, including the specified dispersed arrangement; retain candidate-completeness coverage including inclusive AABB touches.
+
+**Re-assessment verification:** The test/evidence must show the exact 20-body setup, measured candidate and narrowphase counts, the `<190` result, and a passing test output. Re-run `CollisionDetectorTest` and the full suite.
+
+### 4. Reconcile task status and implementation notes
+
+**Unmet evidence requirement:** The local planning record does not accurately describe the current branch, and collision tasks remain marked open despite committed implementations and later test drafts.
+
+**Actions:** After resolving the technical/design gates, verify task status against the maintainer's current source of truth (including Asana, if available). Then reconcile the M-3 checklist and dated design-state implementation note with the reviewed code, tests, and remaining gaps. Do not mark tasks complete solely because a commit message says “Closes” or a draft reports a pass.
+
+**Re-assessment verification:** Compare the updated task statuses and design-state statements with the exact branch diff and captured test results; ensure remaining gaps are explicitly listed and no stale “stub/empty” claims remain.
+
+### 5. Keep unrelated work out of the M-3 PR
+
+**PR-scope blocker:** The current worktree contains unrelated uncommitted controller/settings/UI, RuleConfig, legacy-prototype, planning, and untracked test/artifact changes. Existing work must be preserved; no files were staged or reverted for this assessment.
+
+**Actions:** Keep these changes untouched and separate from M-3. Before any PR preparation, confirm the exact intended PR source/range and named files; isolate unrelated work in its proper branch/worktree or leave it uncommitted. Do not stage or commit as part of this assessment.
+
+**Re-assessment verification:** Capture `git status --short --branch`, `git diff --stat`, and the exact `master...HEAD` diff; confirm the proposed PR contains only the reviewed M-3 commits/files and no unrelated uncommitted changes.
+
+## Non-blocking follow-ups
+
+- The full test suite passed, but this does not establish completion of uncovered requirements or design decisions.
+- The repository planning notes flag the earlier JaCoCo execution-data/class mismatch; investigate it before using coverage percentages as evidence. This review makes no coverage claim.
+- The backlog separately records unmapped SC 10.1–10.7 tiered-interface criteria; confirm their milestone owner during planning, but they are not treated as an M-3 blocker here.
+
+## Re-assessment gate
+
+Re-review the exact M-3 diff after the design decisions and code findings are resolved, reconcile planning/evidence, and run the focused collision/rule tests plus `.\mvnw.cmd 'test'`. Confirm the final worktree/PR scope explicitly. Until those checks are supported by evidence, do not claim M-3 ready, create a milestone PR, or draft a milestone-completion NEA log.

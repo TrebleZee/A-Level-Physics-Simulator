@@ -11,7 +11,7 @@ public abstract class PairwiseRule implements PhysicsRule {
     }
 
     public Vector2D calculate(Body a, Body b) {
-        return null;
+        throw new UnsupportedOperationException("PairwiseRule subclasses must implement calculate(Body, Body)");
     }
 
     @Override

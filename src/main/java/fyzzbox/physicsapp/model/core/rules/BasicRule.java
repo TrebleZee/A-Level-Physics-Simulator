@@ -11,7 +11,7 @@ public abstract class BasicRule implements PhysicsRule {
     }
 
     public Vector2D calculate(Body a) {
-        return null;
+        throw new UnsupportedOperationException("BasicRule subclasses must implement calculate(Body)");
     }
 
     @Override

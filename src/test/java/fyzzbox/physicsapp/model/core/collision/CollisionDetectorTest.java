@@ -7,7 +7,6 @@ import fyzzbox.physicsapp.model.core.rigidbodies.SquareShape;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -45,14 +44,14 @@ class CollisionDetectorTest {
     }
 
     @Test
-    void broadPhase_preservesCallerOrderAndAcceptsUnmodifiableInput() {
+    void broadPhase_sortsCallerListInPlace() {
         Body right = createBody(1, 3.0, 0.0);
         Body left = createBody(2, 0.0, 0.0);
-        List<Body> bodies = Collections.unmodifiableList(List.of(right, left));
+        List<Body> bodies = new ArrayList<>(List.of(right, left));
 
         detector.broadPhase(bodies);
 
-        assertEquals(List.of(right, left), bodies);
+        assertEquals(List.of(left, right), bodies);
     }
 
     @Test

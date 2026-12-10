@@ -1,9 +1,46 @@
 # M-3 Readiness Plan — PhysicsRule + CollisionDetector
 
-**Assessment date:** 8 December 2026  
-**Decision:** **Resolved for PR re-review.** The four fresh blockers are closed by code, tests, and planning reconciliation. This plan supersedes the historical not-ready assessment below.
+**Assessment date:** 9 December 2026
 
-## Closure verification — 8 December 2026
+**Decision:** **Locally prepared, but not yet PR-ready.** The M-3-only changes pass the focused and full test suites, the confirmed student decisions are recorded, and all 20 M-3 Asana subtasks are complete. However, the changes are uncommitted, PR #11's hosted check is still red on its previous commit, and its body still reports stale totals (21 focused / 86 full). A fresh hosted CI result and PR-body refresh require authorization to update the existing draft. The M-3 parent remains open pending PR and student-log clearance.
+
+## Follow-up after student decisions and isolated verification — 9 December 2026
+
+- Robert confirmed all four ordered circle/square narrowphase pairs, the SC 3.4 circle/polygon contact-normal requirement, and that RuleConfig enablement/parameter tasks TASK-26–29 remain with M-8. A live Asana reread confirmed all 20 subtasks under the M-3 parent are complete, including TASK-176; TASK-176's notes were updated with the confirmed design and evidence.
+- Robert's explanation for TASK-183–186 is recorded verbatim in `docs/evidence/logs/M-3/2026-12-08-TASK-186-nea-draft.md`. The active draft now records the shape, normal, and M-8 decisions instead of leaving them as unanswered prompts.
+- Robert confirmed the D14 behavior: `CollisionDetector.broadPhase()` sorts the supplied list in place. The new `broadPhase_sortsCallerListInPlace` test failed before the production change and passed afterward. The previous caller-preservation behavior is superseded and documented as such; dated 8 December evidence remains historical.
+- The M-3 branch's committed `SimulationState` dependency on uncommitted M-8 `RuleConfig` APIs was removed in the isolated checkout. From `tmp/m3-readiness-check` at `fd2172f` plus current source/test changes, package passed 80 tests, the focused M-3 command passed 36 tests, and `test` passed 80 tests (0 failures, errors, or skips).
+- **Still blocking:** no code or documentation changes have been committed/pushed; hosted PR #11 CI is still red at the old SHA; a fresh hosted CI check has not run on the isolated fixes; and PR #11's body still has obsolete test totals and needs refresh. The final intended file list requires Robert's separate commit/push/PR-body confirmations. The M-3 parent remains incomplete pending PR and student-log clearance. Do not mark the milestone ready until these are resolved.
+
+## Historical fresh assessment at start — 9 December 2026 (superseded by follow-up above)
+
+### Scope and evidence
+
+- Scope: branch `m3/rules-and-detection`, `HEAD` `fd2172ffd3d04b6d113300a4da4dfdbbbba0c6dd`, equal to `origin/m3/rules-and-detection`; base/merge-base `master` `990b1de0cd9edb63314560c9767dd10da66a58e0`. The branch is 17 commits ahead, 0 behind; `master...HEAD` changes 53 files (+2,531/-76). At review start, the worktree had 14 modified tracked files and six untracked paths, with nothing staged. These pre-existing changes concern UI/controller, RuleConfig/M-8, prototype, planning, and test/artifact work; they remain untouched and outside the committed range.
+- Sources reviewed: `.claude/CLAUDE.md`, `.github/copilot-instructions.md`, `.agents/skills/nea-commit/SKILL.md`, `.agents/skills/code-review/SKILL.md`, backlog v1 and v6, `design-state.md`, this plan, TASK-183–186 evidence, collision implementation/tests, and PR #11/CI.
+- The committed fixes cover all four ordered circle/square narrowphase combinations; `CollisionDetectorTest` checks the square/circle normal within 0.01 radians. `broadPhase` sorts a private copy and the test checks unchanged caller order with an unmodifiable list. `ContactData` enforces `MAX_TIME_OF_IMPACT = 1/60 s`; generated contacts clamp to that limit.
+- PR #11 (`https://github.com/TrebleZee/A-Level-Physics-Simulator/pull/11`) remains open as a draft with no hosted reviews. Its latest `build` check (run `48287751842`, 9 Dec) failed in `mvn -B package --no-transfer-progress`: committed `SimulationState.java:17,40–41` references `RuleConfig.defaults()`, `RuleConfig.RuleType`, and `getType()`, but committed `RuleConfig.java` is empty. The uncommitted worktree RuleConfig supplies those symbols, so local test success is not branch-only evidence.
+- Executed against the current worktree: `.\mvnw.cmd '-Dtest=CollisionDetectorTest,ContactDataTest,PhysicsRuleTest,BasicRuleTest,PairwiseRuleTest,RulesIntegrationTest,UniformGravityRuleTest,NewtonianGravityRuleTest,ElectricFieldRuleTest,DragRuleTest' 'test'` — 36 tests, 0 failures/errors/skips, `BUILD SUCCESS`; `.\mvnw.cmd 'test'` — 88 tests, 0 failures/errors/skips, `BUILD SUCCESS`. Both include uncommitted changes and do not supersede the failing PR check.
+- Planning is inconsistent with live task status: backlog v6 marks TASK-176 complete and design-state D20/Q15 records the shape scope as resolved, but the live Asana task (`1221139246332329`) is `completed: false`, has no comments, and still asks to confirm the supported shape pairs. Asana premium search is unavailable; direct read by the backlog GID succeeded.
+- TASK-186 is labeled “Student-reviewed draft” and records D20/D21, Q14/Q15, and TASK-183–186 status claims, but its final line asks the student to record why the statuses are supported and confirm M-8 ownership of TASK-26–29. This is a prompt, not evidence that Robert confirmed those decisions. The draft and other student-authored evidence files were not edited.
+
+### Blockers and ordered closure actions
+
+1. **Make the committed M-3 branch build without unrelated M-8 work.** M-8 owns RuleConfig enablement/parameter tasks TASK-26–29 (D19), but PR `HEAD` requires APIs that exist only in the uncommitted RuleConfig edit. Keep the M-8 work out of M-3 unless Robert explicitly changes scope; make the M-3 branch independent of the deferred API or obtain and document an approved scope change. **Verify:** from the exact proposed PR commit tree, run `mvn -B package --no-transfer-progress`, the focused M-3 test command above, and `.\mvnw.cmd 'test'`; require success on that tree and a green PR CI check.
+2. **Obtain and record the student’s actual design/status confirmation.** TASK-176’s Asana notes require confirmation of the supported shape pairs because Algorithm 4 is circle-based while SC 3.4 requires circle/polygon normals. TASK-186 currently asks for, but does not contain, Robert’s reasoning or confirmation. **Action:** Robert records his own approved shape matrix/normal interpretation and confirms whether TASK-26–29 remain with M-8; do not infer consent from the draft label or fill in student reasoning. **Verify:** TASK-186 contains an explicit student-authored decision rather than a question/prompt, with matching tests and planning references.
+3. **Reconcile live status and planning only after confirmation.** Backlog v6 `[x]`/design-state D20 conflict with live Asana TASK-176 `completed: false`. **Action:** after action 2, reconcile the Asana task and local backlog/design-state to the confirmed scope and actual code/test evidence; leave any unconfirmed status open. **Verify:** reread the live task and the committed planning record; confirm both agree and that M-8 tasks remain assigned to M-8.
+4. **Re-review exact PR scope after closure.** Preserve all existing worktree changes; do not stage or commit during this assessment. **Verify:** inspect `git status --short --branch`, `git diff --cached --stat`, and `master...HEAD`; confirm the proposed PR includes only explicitly intended M-3 files and is independently buildable before reconsidering readiness.
+
+### Non-blocking follow-ups
+
+- The T-05 narrowphase-call count is inferred from candidate count for the current one-dispatch-per-candidate loop rather than independently instrumented; preserve the caveat if that implementation changes. No manual/visual acceptance check was performed.
+- Local Maven emitted Jansi/restricted-access and `Unsafe` warnings, plus JavaFX/FXML version warnings; tests still passed. PR #11 has no hosted reviews yet. These do not resolve or replace the blockers above.
+
+### Re-assessment gate
+
+Re-review the exact M-3 diff after actions 1–4, rerun the stated checks against the exact PR tree, confirm TASK-176 and the student decision in source records, and verify final PR scope. Do not mark the milestone ready, run milestone-completion logging, or create another PR until every blocker has current evidence.
+
+## Historical closure verification — 8 December 2026 (superseded)
 
 1. TASK-176 is reconciled to D20/D21: all four ordered circle/square narrowphase pairs are represented, and the square/circle test verifies the normal within 0.01 radians.
 2. broadPhase now sorts a private copy; caller order is preserved and unmodifiable input is accepted.
@@ -12,7 +49,7 @@
 
 The focused M-3 readiness command passed 36 tests. The full Maven suite passed 88 tests. No manual/visual acceptance check was performed.
 
-## Fresh assessment — 8 December 2026
+## Historical fresh assessment — 8 December 2026 (superseded)
 
 ### Scope and evidence
 

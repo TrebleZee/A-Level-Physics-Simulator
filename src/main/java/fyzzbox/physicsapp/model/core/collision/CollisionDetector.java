@@ -13,11 +13,10 @@ public class CollisionDetector {
 
     public List<Map<Body, Body>> broadPhase(List<Body> bodies) {
         List<Map<Body, Body>> pairs = new ArrayList<>();
-        List<Body> sweepBodies = new ArrayList<>(bodies);
-        sweepBodies.sort(Comparator.comparingDouble(Body::getMinX));
+        bodies.sort(Comparator.comparingDouble(Body::getMinX));
         List<Body> active = new ArrayList<>();
 
-        for (Body a : sweepBodies) {
+        for (Body a : bodies) {
             int j = 0;
             while (j < active.size()) {
                 Body b = active.get(j);

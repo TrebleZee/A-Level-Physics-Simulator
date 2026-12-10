@@ -1,6 +1,6 @@
 # FyzzBox – nea-planner Design State
 Reconciled 23 Sep 2026; follow-up decisions recorded 19 Nov 2026; M-0 implementation drift recorded 28 Nov 2026; M-1 implementation drift recorded 30 Nov 2026; M-2 implementation status and drift recorded 1 Dec 2026; M-3 requirements and coverage reconciled 2 Dec 2026; M-3 rule implementation status updated 3 Dec 2026; M-3 readiness decisions and T-05 evidence updated 8 Dec 2026. Authority: docs/Final and current NEA docs/CompSci-NEA-RO-current.docx for requirements/design; Robert's recorded decisions for clarifications; Asana for live task status; code for implementation evidence.
-Updated 8 Dec 2026: moved RuleConfig enablement and parameter work (TASK-26–29) from M-3 to M-8 alongside EnvSettings, per D19. Resolved M-3 ElectricFieldRule behavior, template calculate visibility, and circle/polygon shape coverage; M-3 code fixes are backed by focused and full test runs.
+Updated 9 Dec 2026: moved RuleConfig enablement and parameter work (TASK-26–29) from M-3 to M-8 alongside EnvSettings, per D19. Resolved M-3 ElectricFieldRule behavior, template calculate visibility, and circle/polygon shape coverage. D22 reconfirms that broadPhase sorts the supplied body list in place; the implementation and test reflect this decision.
 Paste this into a new conversation to resume Phase 1 or move on to Phase 2.
 
 ```
@@ -59,7 +59,9 @@ Decisions confirmed 23 Sep 2026:
         and PairwiseRule.calculate() remain public template extension hooks. Collision narrowphase supports
         circle/circle, circle/square, square/circle, and square/square contact pairs.
   D21 (8 Dec 2026) CollisionDetector and ContactData use the fixed 1/60-second engine timestep as the maximum
-        time-of-impact. broadPhase sorts a private copy and preserves caller list order and unmodifiable inputs.
+        time-of-impact. Its broadPhase private-copy behavior was superseded by D22.
+  D22 (9 Dec 2026) Robert confirmed that broadPhase sorts the supplied body list in place by minX, consistent
+        with D14. Preserving caller order and accepting unmodifiable input are not intended requirements.
 
 Classes:
   Vector2D                                                    [S-1] [implemented M-1]
@@ -260,8 +262,9 @@ PhysicsRule design follow-up (2 Dec 2026):
 - The test results cited above are limited to the M-3 template tests; see the dated implementation-status note below for the later full-suite result. Maven has reported a JaCoCo execution-data/class mismatch warning, so the coverage report is not reliable for affected runs.
 - ElectricFieldRule (3/8 Dec 2026): confirmed by Robert as a pairwise Coulomb interaction between charged bodies. The class extends PairwiseRule and calculates force from charges and separation. Its four tests cover charged-pair detection, like-charge repulsion, unlike-charge attraction, and equal-and-opposite application.
 
-M-3 implementation status (updated 8 Dec 2026):
+M-3 implementation status (updated 9 Dec 2026):
 - `PhysicsRule.apply(SimulationState)`, the `BasicRule` and `PairwiseRule` templates, and their focused contract/template tests are implemented. Newtonian gravity, uniform gravity, drag, and electric pairwise rules and their tests are committed (TASK-30/31/35/36/147/148 in commit d08c21c; TASK-32/33/34 in commit 472f9a1). `RulesIntegrationTest` applies uniform gravity, electric force, and drag to the same state and verifies their combined accelerations (TASK-37), without combining uniform and Newtonian gravity. M-3 readiness fixes are backed by a focused 21-test run and a full 86-test run on 8 Dec 2026. RuleConfig enablement/parameter tasks remain open under M-8.
-- Fresh readiness closure on 8 Dec 2026: broadPhase preserves caller order and accepts unmodifiable lists; ContactData and generated contacts use a maximum time of impact of 1/60 s; the missing square/circle normal test now covers the SC 3.4 0.01-radian requirement. The focused readiness command passed 36 tests and the full Maven suite passed 88 tests.
+- Fresh readiness closure on 8 Dec 2026: broadPhase was changed to preserve caller order and accept unmodifiable lists; ContactData and generated contacts use a maximum time of impact of 1/60 s; the missing square/circle normal test covers the SC 3.4 0.01-radian requirement. The focused readiness command passed 36 tests and the full Maven suite passed 88 tests at that time.
+- Student-directed follow-up on 9 Dec 2026 (D22): broadPhase now sorts the supplied mutable body list in place, superseding the caller-preservation behavior. `CollisionDetectorTest.broadPhase_sortsCallerListInPlace` failed against the previous copy-sorting code and passed after the change. In the isolated M-3 checkout at `fd2172f` with current source/test changes, `package` and `test` each passed 80 tests; the focused M-3 command passed 36 tests, all with 0 failures, errors, or skips.
 - M-3 covers SC 2.2, SC 3.4, and rule behavior in SC 4.1–4.4/4.6. SC 4.5's no-World-change extensibility proof remains TASK-76 in M-6; SC 2.3 CCD remains M-5. The official NEA T-05 test for SC 2.2 uses 20 dispersed bodies, logs broadphase candidates and narrowphase calls, and requires fewer than 190 narrowphase calls; SC 3.4 requires a circle/polygon contact normal within 0.01 rad.
 - The NEA's discrete contact condition includes exact touching (`distance <= sumRadii + CONTACT_EPSILON`), producing zero penetration. Its M-3 broadphase is the chosen sort-and-sweep AABB algorithm. The detailed narrowphase pseudocode is circle-based even though SC 3.4 requires different-shape normals; TASK-43 records that coverage.

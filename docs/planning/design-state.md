@@ -1,17 +1,17 @@
 # FyzzBox – nea-planner Design State
-Reconciled 23 Sep 2026; follow-up decisions recorded 19 Nov 2026; M-0 implementation drift recorded 28 Nov 2026; M-1 implementation drift recorded 30 Nov 2026; M-2 implementation status and drift recorded 1 Dec 2026. Sources, highest authority first: CompSci-NEA-RO-current.docx (last saved 23 Sep), Robert's decisions, UML (Diagram 6), project memory, Asana, code.
-Updated 1 Dec 2026: marked Body and the M-2 shape types implemented; retained the recorded D13 and Body shape-setter drift.
+Reconciled 23 Sep 2026; follow-up decisions recorded 19 Nov 2026; M-0 implementation drift recorded 28 Nov 2026; M-1 implementation drift recorded 30 Nov 2026; M-2 implementation status and drift recorded 1 Dec 2026; M-3 requirements and coverage reconciled 2 Dec 2026; M-3 rule implementation status updated 3 Dec 2026; M-3 readiness decisions and T-05 evidence updated 8 Dec 2026. Authority: docs/Final and current NEA docs/CompSci-NEA-RO-current.docx for requirements/design; Robert's recorded decisions for clarifications; Asana for live task status; code for implementation evidence.
+Updated 9 Dec 2026: moved RuleConfig enablement and parameter work (TASK-26–29) from M-3 to M-8 alongside EnvSettings, per D19. Resolved M-3 ElectricFieldRule behavior, template calculate visibility, and circle/polygon shape coverage. D22 reconfirms that broadPhase sorts the supplied body list in place; the implementation and test reflect this decision.
 Paste this into a new conversation to resume Phase 1 or move on to Phase 2.
 
 ```
 === DESIGN STATE ===
 
 Decisions confirmed 23 Sep 2026:
-  D1  PhysicsRule is an INTERFACE (not an abstract class). Default detect() will be a Java default method.
+  D1  PhysicsRule is an INTERFACE (not an abstract class); its current minimal contract is recorded in D16.
   D2  RewindBuffer is pushed every 5 ticks (Analysis F5, SC 5.10). MAXCAPACITY = 180 gives 30 s of rewind at 6 pushes/s.
-  D3  Two gravity rules: a uniform field (uses EnvSettings.surfaceGravity; SC 4.2/4.3) and pairwise Newtonian
-      gravity (GravityRule, BIG_G). ElectricFieldRule and DragRule are also rules; the "ThirdRule" question is closed
-      (DragRule).
+  D3  Two gravity rules: UniformGravityRule uses EnvSettings.surfaceGravity (SC 4.2/4.3), and GravityRule is
+      pairwise Newtonian gravity using BIG_G. ElectricFieldRule and DragRule are also rules; the "ThirdRule"
+      question is closed (DragRule). These names and constants follow the official NEA.
   D4  The success criteria table ends at SC 10.7. There is no SC 11.x.
   D5  (earlier; numeric value confirmed 1 Dec 2026) dt is a fixed engine constant, World.DISCRETE_TIME_STEP = 1/60 s,
       decoupled from playback speed.
@@ -24,14 +24,44 @@ Decisions confirmed 23 Sep 2026:
        force values use Vector2D, matching the current NEA class table.
   D11 (19 Nov) Defer adding ScenarioController until that feature is designed; keep the existing
        ScenarioListController in the controller package.
-  D12 (26 Nov) Resolve Q8: M-0 covers Start <-> Main Menu -> New Simulation / Saved Scenarios / Settings;
+  D12 (26 Nov; rule-setting scope clarified 3 Dec) Resolve Q8: M-0 covers Start <-> Main Menu -> New Simulation / Saved Scenarios / Settings;
        Saved Scenarios returns to Main Menu or opens the simulation, and the simulation returns to Main Menu.
        Settings is available from the Main Menu and simulation and is a modal window owned by the invoking view.
-       Implement only persistent app-level Dark/Light theme and Show Tooltips preferences, with apply/save/cancel
-       behaviour. Autosave, simulation/environment settings, and simulation display toggles are out of scope.
+       App-level Dark/Light theme and Show Tooltips preferences retain apply/save/cancel behaviour. Scenario rule
+       settings are editable only in the Settings window opened by New Simulation; after creation, those rule
+       settings are displayed as locked. Autosave, other environment settings, and simulation display toggles are
+       out of scope.
   D13 (30 Nov; clarified 1 Dec 2026) M-2 integration calculates acceleration from force/mass, updates position by
        v*dt + 0.5*a*dt^2, then updates velocity by a*dt. This position-first formula is exact for constant
        acceleration over a tick and differs from the velocity-first legacy Particle integration order.
+  D14 (2 Dec 2026; revised 4 Dec 2026) CollisionDetector broadphase sorts the supplied body list in place
+       by minX, expires an active body only when maxX < the current body's minX, and emits candidates when y
+       intervals overlap inclusively. Java's stable adaptive list sort is near-linear for already/nearly sorted
+       input and O(n log n) in the general/worst case; active-list scanning can make the sweep O(n^2) worst case.
+  D15 (2 Dec 2026; official NEA) Algorithm 4's discrete circle-pair test is distance <= sumRadii +
+       CONTACT_EPSILON. Penetration is max(0, sumRadii - distance); exact touch therefore yields zero.
+       For zero/near-zero centre separation, the fallback normal is (1, 0).
+  D16 (2 Dec 2026) PhysicsRule is the general state-level contract: apply(SimulationState). Optional abstract
+       template bases provide common single-body (BasicRule) and equal-and-opposite pairwise (PairwiseRule)
+       traversal, detection, calculation, and force application. PairwiseRule is for interactions satisfying that
+       symmetry, not every possible pairwise law. A rule with another application pattern may implement PhysicsRule
+       directly; the universal interface must not impose body iteration or a pairwise algorithm.
+  D17 (2 Dec 2026) PhysicsRule instances and their template bases do not own enabled/toggle state. RuleConfig
+       records whether a configured rule is enabled; the rules execution owner runs only enabled configurations.
+       Disabling a rule is selection/configuration behavior, not a rule-class responsibility.
+  D18 (3 Dec 2026) RuleConfig identifies a supported rule type and its parameters. During scenario initialization,
+       EnvironmentController creates instances for enabled configurations and installs them on World; scenario
+       rule settings can only be edited while creating a new scenario.
+  D19 (8 Dec 2026) Defer RuleConfig enablement and parameter work (TASK-26–29) from M-3 to M-8 so it is
+       implemented alongside EnvSettings, which Robert plans to create there. This changes milestone ownership
+       only; the RuleConfig and rule-execution design in D17/D18 remains unchanged.
+  D20 (8 Dec 2026) ElectricFieldRule uses pairwise Coulomb forces between charged bodies. BasicRule.calculate()
+        and PairwiseRule.calculate() remain public template extension hooks. Collision narrowphase supports
+        circle/circle, circle/square, square/circle, and square/square contact pairs.
+  D21 (8 Dec 2026) CollisionDetector and ContactData use the fixed 1/60-second engine timestep as the maximum
+        time-of-impact. Its broadPhase private-copy behavior was superseded by D22.
+  D22 (9 Dec 2026) Robert confirmed that broadPhase sorts the supplied body list in place by minX, consistent
+        with D14. Preserving caller order and accepting unmodifiable input are not intended requirements.
 
 Classes:
   Vector2D                                                    [S-1] [implemented M-1]
@@ -55,25 +85,53 @@ Classes:
     Depends on:     none (Body owns world position)
 
   PhysicsRule (interface)                                     [S-3]
-    Responsibility: Contract for one force law.
-    Methods:        detect(b): boolean [SC 4.3/4.4] · calculate(b): Vector2D · apply(b): void
-    Depends on:     Body, Vector2D
+    Responsibility: General contract for applying a force law to a complete simulation state.
+    Methods:        apply(state: SimulationState): void
+    Depends on:     SimulationState
     Implementations:
-      GravityRule            – pairwise Newtonian; BIG_G = 6.67E-11
-      <UniformGravityRule>   – NAME TBD; F = m·g using EnvSettings.surfaceGravity [SC 4.2, 4.3]
-      ElectricFieldRule      – ELEMENTARY_CHARGE = 1.6E-19; detect() overridden for charged bodies [SC 4.4]
-      DragRule               – SHAPE_TO_CD: Map<Shape.ShapeType, double>; uses EnvSettings.rho
+      NewtonianGravityRule   – uses PairwiseRule; BIG_G = 6.67430E-11
+      UniformGravityRule     – per-body F = m·g using surface gravity [SC 4.2, 4.3]
+      ElectricFieldRule      – pairwise Coulomb interaction for charged bodies; see implementation/design drift below
+      DragRule               – SHAPE_TO_CD: Map<Shape.ShapeType, double>; configured with RuleConfig.airDensity
+
+  BasicRule (abstract template)                              [D16]
+    Responsibility: Reusable single-body iteration, eligibility detection, calculation, and force application.
+    Methods:        detect(body): boolean · calculate(body): Vector2D · apply(state): void
+    Depends on:     PhysicsRule, SimulationState, Body, Vector2D
+
+  PairwiseRule (abstract template)                           [D16]
+    Responsibility: Reusable pair iteration, pair detection, force calculation, and equal-and-opposite application.
+    Methods:        detect(a, b): boolean · calculate(a, b): Vector2D · apply(state): void
+    Depends on:     PhysicsRule, SimulationState, Body, Vector2D
 
   CollisionDetector                                           [S-4]
-    Responsibility: Three-phase detection (broadphase, narrowphase, CCD).
-    Fields:         none designed (2.5 table empty)
-    Methods:        detect(a, b): boolean · getContactData(a, b): ContactData · CCD path (Asana TASK-54)
+    Responsibility: Three-phase detection (broadphase, narrowphase, CCD); stateless.
+    Fields:         No instance fields. CONTACT_EPSILON = 1E-9 (> 0 and much smaller than the smallest
+                    body radius); CCD_THRESHOLD = 1.0 (> 0).
+    Methods:        broadphase(...) (Algorithm 3) · narrowphase(pairs, bodies, previousPositions, dt,
+                    simWidth) / CCD method(s) (Algorithm 4); CCD triggers when displacement magnitude >
+                    CCD_THRESHOLD * 2r.
     Depends on:     Body, Shape, ContactData
 
   ContactData                                                 [S-4/S-5]
     Responsibility: DTO carrying the contact normal and penetration depth from detector to resolver.
-    Fields:         not yet designed
+    Fields:         bodyA (required), bodyB (null only for wall contacts), unit normal (A-to-B; inward for
+                    walls, magnitude 1 within CONTACT_EPSILON), penetration (>= 0), timeOfImpact (0 for
+                    discrete contacts; in [0, dt] for CCD), as specified in the official NEA.
     Depends on:     Vector2D
+
+  Collision algorithm details (official NEA; no additional geometry is inferred):
+    Algorithm 3:   Sort the supplied list in place by minX; retain active bodies unless maxX < current minX;
+                    compare y intervals inclusively and emit candidate pairs. Java's adaptive list sort is
+                    near-linear on nearly sorted input and O(n log n) in the general/worst case; the sweep is
+                    O(n^2) worst case.
+    Algorithm 4:   Test discrete circle pairs using distance <= sumRadii + CONTACT_EPSILON; use (1, 0) for
+                    zero/near-zero centre separation and max(0, sumRadii - distance) for penetration.
+                    For CCD, use previous positions and both displacements to find the earliest swept-circle
+                    root u in [0,1], report u*dt, do not duplicate a discrete contact, and check left/right
+                    wall contacts using simWidth. Return contacts without mutating bodies.
+    Known gap:     Algorithm 4 specifies circle-pair narrowphase, while SC 3.4 requires a circle/polygon
+                    contact normal within 0.01 rad. The NEA does not specify the different-shape calculation.
 
   CollisionResolver                                           [S-5]
     Responsibility: Impulse-based velocity correction.
@@ -93,9 +151,10 @@ Classes:
     Depends on:     none
 
   RuleConfig                                                  [S-6/S-7]
-    Responsibility: Serialisable record of an active rule and its parameters.
-    Fields:         not yet designed (a "valid rule type identifier" is required per 2.5)
-    Depends on:     none
+    Responsibility: Scenario rule selection, enabled state, and rule-specific parameters.
+    Fields:         type (UNIFORM_GRAVITY, NEWTONIAN_GRAVITY, DRAG), enabled, parameters
+    Methods:        createRule() · get/setParameter(name, value) · setEnabled(value)
+    Depends on:     PhysicsRule implementations
 
   World                                                       [S-6]
     Responsibility: Orchestrates one tick: rules -> integrate -> detect -> resolve -> buffer push (every 5th tick).
@@ -145,7 +204,7 @@ Classes:
     Depends on:     Environment
 
   EnvironmentController                                       [S-9]
-    Methods:        updateForce(key, val) [SC 6.3, 6.6] · updateSettings(key, val) [SC 6.4]
+    Methods:        initializeSimulationState(state) · updateForce(key, val) [SC 6.3, 6.6] · updateSettings(key, val) [SC 6.4]
     Depends on:     Environment
 
   SettingsWindowController                                    [S-9]
@@ -162,16 +221,18 @@ Open questions (not decided; flagged for Robert):
       TimeController.pause/setScale. Which class owns each responsibility?
   Q2  With dt fixed (D5), what does setTimeScale change: the number of step() calls per frame, or the timer
       interval? Analysis F5 still says the multiplier "affects dt".
-  Q3  PhysicsRule's enabled flag (TASK-26): an interface can't hold instance state. Does it live in each
-      implementation, in RuleConfig, or does "toggled off" mean "removed from World.rules"?
+  Q3  RESOLVED by D17 (2 Dec 2026): RuleConfig owns enabled state; the rules execution owner skips disabled
+      configurations. PhysicsRule and its optional template bases have no toggle state.
   Q4  initState is on World (2.5), but Environment also has state and setInitialState(). Where does the
       single source of the reset target live?
-  Q5  Uniform gravity rule: name, and whether the uniform and Newtonian rules can both be active at once.
+  Q5  Can the uniform and Newtonian gravity rules both be active at once?
   Q7  Feature 10 (tiered interface, SC 10.1–10.7): no class owns the mode state, and there are no backlog tasks.
   Q11 pom/module-info still pull in FXGL, ControlsFX and Ikonli, and the module is named com.rober.physicssim.
       Keep them or drop them? (Needs your say-so under CLAUDE.md.)
   Q12 SimulationState.fromJSON(json): void as an instance method, or a static factory returning a new state?
   Q13 Wall elasticity (Feature 6): a boundary property or a CollisionResolver parameter? (Open in M-8.)
+  Q14 RESOLVED by D20 (8 Dec 2026): BasicRule.calculate() and PairwiseRule.calculate() are public template extension hooks.
+  Q15 RESOLVED by D20 (8 Dec 2026): M-3 narrowphase supports all four circle/square shape-pair combinations.
 
 === END DESIGN STATE ===
 ```
@@ -192,3 +253,18 @@ Implementation/design shift after M-1:
 
 Implementation/design drift after M-2:
 - Body shape setter | `Body.setShape()` / Asana TASK-23 | TASK-23 originally listed `setRadius`; the implemented API stores a `Shape` reference and exposes `setShape()` | `CircleShape` and `SquareShape` are immutable, so changing dimensions means replacing the shape object rather than mutating its radius. This is an intentional API/design drift, not a missing `setRadius()` method.
+
+PhysicsRule design follow-up (2 Dec 2026):
+- D16 replaces the old assumption that the interface owns detect, calculate, and a default per-body apply loop. The interface now owns only state-level application; BasicRule and PairwiseRule are reusable implementation templates, not requirements for every rule.
+- The current worktree names the pairwise implementation NewtonianGravityRule (the earlier design and NEA task call it GravityRule); it uses PairwiseRule. UniformGravityRule uses BasicRule. BasicRule.calculate() and PairwiseRule.calculate() are public extension hooks and throw UnsupportedOperationException by default so subclasses cannot silently return null.
+- Focused template tests cover the interface's custom state-level apply contract (`PhysicsRuleTest`), single-body detection and force dispatch (`BasicRuleTest`), and unordered pair traversal, detection, and equal-and-opposite force dispatch (`PairwiseRuleTest`). These template tests do not cover concrete rule calculations or RuleConfig enablement; concrete-rule coverage is recorded below.
+- By D17, TASK-26/27 concern RuleConfig/execution-owner selection only: enabled configurations run, disabled configurations are skipped. Do not add toggle state to PhysicsRule or BasicRule/PairwiseRule.
+- The test results cited above are limited to the M-3 template tests; see the dated implementation-status note below for the later full-suite result. Maven has reported a JaCoCo execution-data/class mismatch warning, so the coverage report is not reliable for affected runs.
+- ElectricFieldRule (3/8 Dec 2026): confirmed by Robert as a pairwise Coulomb interaction between charged bodies. The class extends PairwiseRule and calculates force from charges and separation. Its four tests cover charged-pair detection, like-charge repulsion, unlike-charge attraction, and equal-and-opposite application.
+
+M-3 implementation status (updated 9 Dec 2026):
+- `PhysicsRule.apply(SimulationState)`, the `BasicRule` and `PairwiseRule` templates, and their focused contract/template tests are implemented. Newtonian gravity, uniform gravity, drag, and electric pairwise rules and their tests are committed (TASK-30/31/35/36/147/148 in commit d08c21c; TASK-32/33/34 in commit 472f9a1). `RulesIntegrationTest` applies uniform gravity, electric force, and drag to the same state and verifies their combined accelerations (TASK-37), without combining uniform and Newtonian gravity. M-3 readiness fixes are backed by a focused 21-test run and a full 86-test run on 8 Dec 2026. RuleConfig enablement/parameter tasks remain open under M-8.
+- Fresh readiness closure on 8 Dec 2026: broadPhase was changed to preserve caller order and accept unmodifiable lists; ContactData and generated contacts use a maximum time of impact of 1/60 s; the missing square/circle normal test covers the SC 3.4 0.01-radian requirement. The focused readiness command passed 36 tests and the full Maven suite passed 88 tests at that time.
+- Student-directed follow-up on 9 Dec 2026 (D22): broadPhase now sorts the supplied mutable body list in place, superseding the caller-preservation behavior. `CollisionDetectorTest.broadPhase_sortsCallerListInPlace` failed against the previous copy-sorting code and passed after the change. In the isolated M-3 checkout at `fd2172f` with current source/test changes, `package` and `test` each passed 80 tests; the focused M-3 command passed 36 tests, all with 0 failures, errors, or skips.
+- M-3 covers SC 2.2, SC 3.4, and rule behavior in SC 4.1–4.4/4.6. SC 4.5's no-World-change extensibility proof remains TASK-76 in M-6; SC 2.3 CCD remains M-5. The official NEA T-05 test for SC 2.2 uses 20 dispersed bodies, logs broadphase candidates and narrowphase calls, and requires fewer than 190 narrowphase calls; SC 3.4 requires a circle/polygon contact normal within 0.01 rad.
+- The NEA's discrete contact condition includes exact touching (`distance <= sumRadii + CONTACT_EPSILON`), producing zero penetration. Its M-3 broadphase is the chosen sort-and-sweep AABB algorithm. The detailed narrowphase pseudocode is circle-based even though SC 3.4 requires different-shape normals; TASK-43 records that coverage.

@@ -11,7 +11,7 @@ class SquareShapeTest {
         SquareShape shape = new SquareShape(4.0);
 
         assertEquals(Shape.ShapeType.SQUARE, shape.getShapeType());
-        assertEquals(16.0, shape.getArea());
+        assertEquals(24.0, shape.getArea());
         assertEquals(2.0, shape.getHalfWidth());
         assertEquals(2.0, shape.getHalfHeight());
     }

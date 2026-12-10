@@ -12,7 +12,8 @@ public final class SquareShape implements Shape {
 
     @Override
     public double getArea() {
-        return sideLength * sideLength;
+        // A cube's mean projected area over all orientations is its surface area divided by four.
+        return 3.0 / 2.0 * sideLength * sideLength;
     }
 
     @Override

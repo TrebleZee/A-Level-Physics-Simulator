@@ -2,21 +2,28 @@
 
 ```
 === PROJECT BACKLOG (v4) ===
-Generated:  2026-12-01
+Generated:  2026-12-03
+Reconciled: 2026-12-03 against the official NEA and live Asana M-3 tasks.
 Supersedes: backlog-v3.md
 Changes in v4:
 - Prepared the M-2 milestone handoff with the M-2 development-log draft and current implementation evidence.
 - Preserved M-2 task statuses and Asana GIDs from v3; Robert confirmed all M-2 Asana tasks are complete on 1 Dec 2026. A separate live Asana task read was unavailable during this handoff.
 - Recorded the M-2 integration and immutable-shape design drift in the design state; marked M-2 model/shape classes implemented.
-- Added no fix tasks: the five-commit M-2 range contains no `fix(...)` commit.
-Source:     Reconstructed from the Asana FyzzBox Dev section (the canonical task list: no earlier backlog file
-            was found in the repo or the CompSci folder), reconciled against CompSci-NEA-RO-current.docx
-            and the 23 Sep decisions.
-Status:     Completion for M-0 taken from prior Asana sync; M-1 TASK-13–16 complete from git evidence
-            (Asana not re-checked 30 Nov 2026). TASK-01–12, TASK-149–162, TASK-13–16 are complete.
-            M-2 tasks remain marked complete from v3 based on Robert's confirmation; no independent Asana task
-            retrieval was available in this PR handoff. Where scaffold code already exists (TimeController
-            pause/scale), the task stays [ ] until it is verified by its test.
+- Added retrospective local TASK-173 for the PhysicsRule contract/template split; it is not synced to Asana.
+- Added local retrospective TASK-174 for the SquareShape average cross-sectional-area fix; it is not synced to Asana.
+- Reconciled M-3 scope, success-criteria mapping, decisions, open design gates, and live Asana notes against the official NEA on 2 Dec 2026.
+- Completed Newtonian gravity, uniform gravity, and drag rule implementation/tests (TASK-30/31/35/36/147/148), backed by commit d08c21c.
+- Completed ElectricFieldRule implementation and test tasks (TASK-32/33/34), backed by the focused and full test suites and commit 472f9a1.
+- Completed the three-rule integration test (TASK-37); the focused test passed.
+- Recorded the PhysicsRule interface/template tests and clarified that RuleConfig, not PhysicsRule instances, controls whether configured rules run.
+Source:     Requirements and design: docs/Final and current NEA docs/CompSci-NEA-RO-current.docx.
+            Task IDs and live completion state: Asana. Robert's recorded decisions clarify design points
+            that the NEA does not settle.
+Status:     Previous M-0/M-1/M-2 evidence is retained from v3/v4. The M-3 parent and remaining linked
+            Asana tasks remain incomplete. TASK-24/25, TASK-30/31/32/33/34/35/36/37/147/148 are complete
+            locally and in Asana. ElectricFieldRule is implemented as a pairwise Coulomb interaction;
+            equivalence to the earlier qE/uniform-field description remains for student review.
+            CollisionDetector remains a false/null stub and ContactData is empty.
 asana_gid:  One gid per synced task; TASK-151–160 were added to Asana on 26 Nov 2026. Asana holds a duplicate of
             every M-0 to M-3 subtask; see "Asana cleanup" below.
             M-2 TASK-163–172 are synced as subtasks of the reopened M-2 milestone in Asana.
@@ -82,28 +89,32 @@ M-2: Body                                 due 4 Oct · branch m2/body
   TASK-172 [x]  chore Finalize M-2 PR scope and validation                        asana_gid: 1221048162598673
 
 M-3: PhysicsRule + CollisionDetector      due 6 Oct · branch m3/rules-and-detection
-  TASK-24  [ ]  feat  PhysicsRule (interface) (CHANGED – was "abstract class"; D1)   asana_gid: 1216804297367528
-  TASK-25  [ ]  test  PhysicsRule default detect() [SC 4.3]           asana_gid: 1216804411783087
-  TASK-26  [ ]  feat  PhysicsRule toggle (enabled flag) [SC 4.1]  – see design Q3   asana_gid: 1216804508027377
-  TASK-27  [ ]  test  PhysicsRule toggle [SC 4.1]                     asana_gid: 1216804297705488
-  TASK-28  [ ]  feat  PhysicsRule parameter setters [SC 4.2]          asana_gid: 1216804411568679
+  TASK-24  [x]  feat  PhysicsRule.apply(SimulationState); optional BasicRule/PairwiseRule templates (D1, D16)   asana_gid: 1216804297367528
+  TASK-25  [x]  test  PhysicsRule interface + BasicRule/PairwiseRule template application and detection (PhysicsRuleTest, BasicRuleTest, PairwiseRuleTest) [SC 4.3]  asana_gid: 1216804411783087
+  TASK-26  [ ]  feat  RuleConfig enabled flag controls whether a configured PhysicsRule runs [SC 4.1]  asana_gid: 1216804508027377
+  TASK-27  [ ]  test  RuleConfig: enabled rules run; disabled rules do not [SC 4.1]  asana_gid: 1216804297705488
+  TASK-28  [ ]  feat  Concrete rule parameter setters [SC 4.2]        asana_gid: 1216804411568679
   TASK-29  [ ]  test  PhysicsRule parameter change [SC 4.2]           asana_gid: 1216804394741993
-  TASK-30  [ ]  feat  GravityRule implements PhysicsRule (Newtonian, BIG_G) (CHANGED wording)  asana_gid: 1216804395219844
-  TASK-31  [ ]  test  GravityRule [SC 4.6]                            asana_gid: 1216804297128898
-  TASK-147 [ ]  feat  <UniformGravityRule> implements PhysicsRule [SC 4.2, 4.3] (NEW – D3; name TBD)  asana_gid: 1218803690950180
-  TASK-148 [ ]  test  <UniformGravityRule> – F = m·g on every body [SC 4.3] (NEW – D3)              asana_gid: 1218803816437245
-  TASK-32  [ ]  feat  ElectricFieldRule implements PhysicsRule [SC 4.4]    asana_gid: 1216804297469697
-  TASK-33  [ ]  test  ElectricFieldRule detect() override [SC 4.4]    asana_gid: 1216804297677995
-  TASK-34  [ ]  test  ElectricFieldRule calculate() [SC 4.6]          asana_gid: 1216804395240949
-  TASK-35  [ ]  feat  DragRule implements PhysicsRule (CHANGED – was "ThirdRule"; closed by 2.5)  asana_gid: 1216804395319798
-  TASK-36  [ ]  test  DragRule [SC 4.6]                               asana_gid: 1216804411784176
-  TASK-37  [ ]  test  Rules integration (>= 3 rules) [SC 4.6]         asana_gid: 1216804454842343
-  TASK-38 [ ]  feat  CollisionDetector.detect() broadphase [SC 2.2] – see design Q9   asana_gid: 1216804297258805
-  TASK-39 [ ]  test  CollisionDetector broadphase [SC 2.2]           asana_gid: 1216804297129408
-  TASK-40 [ ]  feat  CollisionDetector.detect() narrowphase          asana_gid: 1216804297124553
-  TASK-41 [ ]  feat  CollisionDetector.getContactData() [SC 3.5]     asana_gid: 1216804297271435
-  TASK-42 [ ]  test  Narrowphase + getContactData() (incl. exact touch)  asana_gid: 1216804395037121
-  TASK-43 [ ]  test  Polygon contact normal [SC 3.5]                 asana_gid: 1216804394662835
+  TASK-30  [x]  feat  NewtonianGravityRule uses PairwiseRule (BIG_G)  asana_gid: 1216804395219844
+  TASK-31  [x]  test  GravityRule [SC 4.6]                            asana_gid: 1216804297128898
+  TASK-147 [x]  feat  UniformGravityRule uses BasicRule; applies EnvSettings.surfaceGravity [SC 4.2, 4.3]  asana_gid: 1218803690950180
+  TASK-148 [x]  test  UniformGravityRule – F = m*g on every body [SC 4.3]                            asana_gid: 1218803816437245
+  TASK-32  [x]  feat  ElectricFieldRule implements PhysicsRule [SC 4.4]    asana_gid: 1216804297469697
+  TASK-33  [x]  test  ElectricFieldRule detect() override [SC 4.4]    asana_gid: 1216804297677995
+  TASK-34  [x]  test  ElectricFieldRule calculate() [SC 4.6]          asana_gid: 1216804395240949
+  TASK-35  [x]  feat  DragRule implements PhysicsRule (CHANGED – was "ThirdRule"; closed by 2.5)  asana_gid: 1216804395319798
+  TASK-36  [x]  test  DragRule [SC 4.6]                               asana_gid: 1216804411784176
+  TASK-37  [x]  test  Rules integration (>= 3 rules) [SC 4.6]         asana_gid: 1216804454842343
+  TASK-38 [ ]  feat  CollisionDetector broadphase – sort-and-sweep AABB [SC 2.2]                    asana_gid: 1216804297258805
+  TASK-39 [ ]  test  CollisionDetector broadphase performance (20 bodies; <190 narrowphase calls) [SC 2.2] asana_gid: 1216804297129408
+  TASK-40 [ ]  feat  CollisionDetector discrete circle-pair narrowphase                              asana_gid: 1216804297124553
+  TASK-41 [ ]  feat  ContactData value object and field invariants [SC 3.4]                           asana_gid: 1216804297271435
+  TASK-42 [ ]  test  Discrete circle contacts and ContactData values (including exact touch)            asana_gid: 1216804395037121
+  TASK-43 [ ]  test  Circle/polygon contact normal within 0.01 rad [SC 3.4]                           asana_gid: 1216804394662835
+  TASK-175 [ ] test  Broadphase candidate completeness, including inclusive AABB touches [SC 2.2]     asana_gid: 1221139116796737
+  TASK-176 [ ] chore Reconcile circle-based Algorithm 4 with SC 3.4 shape coverage                    asana_gid: 1221139246332329
+  TASK-173 [x]  fix   PhysicsRule contract: separate interface from BasicRule and PairwiseRule templates (retrospective local record; not synced to Asana)
+  TASK-174 [x]  fix   SquareShape.getArea(): use cube average cross-sectional area; fixes failing TASK-167 (local retrospective record; not synced to Asana)
 
 M-4: SimulationState + RewindBuffer       due 7 Oct · branch m4/state-and-buffer
   TASK-44 [ ]  feat  SimulationState()                               asana_gid: 1216804412375261
@@ -220,6 +231,8 @@ M-9: Controllers + Info Panel             due 30 Oct · branch m9/controllers
 
 Fix placeholders: add reactively when a test task fails (nea-planner rule), e.g.
   TASK-nn  [ ]  fix  Class.method() – fix for failing TASK-mm
+TASK-173 is a user-requested retrospective record of an implemented design fix; no prior failing test is claimed.
+TASK-174 records the SquareShape area regression exposed by TASK-167's stale expected value.
 
 Unplanned success criteria (see design Q7):
   SC 10.1–10.7  Tiered interface (guided/advanced mode): no owning class, no tasks.
@@ -227,7 +240,7 @@ Unplanned success criteria (see design Q7):
                 TASK-151–160 are planned under M-0 (design D12).
 
 Untagged tasks (no SC applies; foundation/infrastructure):
-  TASK-13–17, 23, 24, 30, 35, 40, 42, 44, 47, 56–59, 79, 80, 83, 84, 86, 111, 149, 150, 168, 170–172
+  TASK-13–17, 23, 24, 30, 35, 40, 44, 47, 56–59, 79, 80, 83, 84, 86, 111, 149, 150, 168, 170–172
 
 Asana cleanup (not yet actioned, needs your OK: deleting is permanent):
   43 duplicate subtasks under M-0 (12), M-1 (4), M-2 (7) and M-3 (20). Keep the gid listed above and delete the twin:
